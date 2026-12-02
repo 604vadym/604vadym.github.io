@@ -1,0 +1,28 @@
+{
+  "name": "express-hw03-tests",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "src/app.js",
+  "license": "MIT",
+  "devDependencies": {
+    "@testing-library/jest-dom": "^6.6.3",
+    "@vitest/coverage-v8": "3.1.1",
+    "jsdom": "^26.1.0",
+    "nodemon": "^3.1.9",
+    "supertest": "^7.1.0",
+    "vitest": "^3.1.1"
+  },
+  "dependencies": {
+    "ejs": "^3.1.10",
+    "express": "^5.1.0",
+    "pug": "^3.0.3",
+    "typescript": "^5.8.3"
+  },
+  "scripts": {
+    "start": "node src/app.js",
+    "dev": "nodemon src/app.js",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage"
+  }
+}
