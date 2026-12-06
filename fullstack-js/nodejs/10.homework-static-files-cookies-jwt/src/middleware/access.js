@@ -9,14 +9,14 @@ function demoArticleAccess(req, res, next) {
 
         if (method === "POST" || method === "PUT" || method === "DELETE") {
             if (!authHeader) {
-                const error = new Error("Доступ заборонено");
+                const error = new Error("Access denied");
                 error.status = 403;
                 return next(error);
             }
 
             if (type !== "Basic") {
                 const error = new Error(
-                    "Доступ заборонено: некоректний формат авторизації",
+                    "Access denied: invalid authorization format",
                 );
                 error.status = 403;
                 return next(error);
@@ -24,7 +24,7 @@ function demoArticleAccess(req, res, next) {
 
             if (!role) {
                 const error = new Error(
-                    "Доступ заборонено: необхідно вказати роль",
+                    "Access denied: role must be specified",
                 );
                 error.status = 403;
                 return next(error);
@@ -33,7 +33,7 @@ function demoArticleAccess(req, res, next) {
 
         if (method === "DELETE" && role !== "admin") {
             const error = new Error(
-                "Доступ заборонено: потрібні права адміністратора",
+                "Access denied: administrator privileges required",
             );
             error.status = 403;
             return next(error);

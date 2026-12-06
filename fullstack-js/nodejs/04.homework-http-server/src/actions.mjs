@@ -3,7 +3,7 @@ import querystring from "node:querystring";
 class PayloadError extends Error {}
 
 function escapeHTML(value) {
-    return value.replace(/[&<>"']/g, (char) => {
+    return String(value).replace(/[&<>"']/g, (char) => {
         const entities = {
             "&": "&amp;",
             "<": "&lt;",

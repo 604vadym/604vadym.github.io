@@ -41,7 +41,8 @@ function getUsersHandlerAPI(req, res) {
 }
 
 function getUserByIdHandlerAPI(req, res) {
-    res.status(200).json(req.params.userId);
+    const user = users.getItem(req.params.userId);
+    res.status(200).json(user);
 }
 
 export {

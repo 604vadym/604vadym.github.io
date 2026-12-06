@@ -1,16 +1,15 @@
 import articles from "../model/articles.js";
+import { getTheme } from "../utils/helpers.js";
 
 function getArticlesHandler(req, res) {
     const acceptHeader = req.headers.accept || "";
-    const theme = req.cookies?.theme || "light";
-    const isAuth = Boolean(req.cookies?.token);
+    const theme = getTheme(req);
     const articlesRes = articles.get();
 
     if (acceptHeader.includes("text/html")) {
         res.render("ejs/articles.ejs", {
             articles: articlesRes,
             theme,
-            isAuth,
         });
     } else {
         res.status(200).json(articlesRes);
@@ -23,12 +22,11 @@ function postArticleHandler(req, res) {
 
 function getArticleByIdHandler(req, res) {
     const acceptHeader = req.headers.accept || "";
-    const theme = req.cookies?.theme || "light";
-    const isAuth = Boolean(req.cookies?.token);
+    const theme = getTheme(req);
     const article = articles.getItem(req.params.articleId);
 
     if (acceptHeader.includes("text/html")) {
-        res.render("ejs/article-detail.ejs", { article, theme, isAuth });
+        res.render("ejs/article-detail.ejs", { article, theme });
     } else {
         res.status(200).json(article);
     }
@@ -49,7 +47,8 @@ function getArticlesHandlerAPI(req, res) {
 }
 
 function getArticleByIdHandlerAPI(req, res) {
-    res.status(200).json(req.params.articleId);
+    const article = articles.getItem(req.params.articleId);
+    res.status(200).json(article);
 }
 
 export {

@@ -18,14 +18,14 @@ function strictAuth(req, res, next) {
         const [type, credentials] = authHeader?.trim().split(/\s+/) ?? [];
 
         if (!authHeader || !credentials) {
-            const error = new Error("Неавторизовано: облікові дані не надано");
+            const error = new Error("Unauthorized: credentials not provided");
             error.status = 401;
             return next(error);
         }
 
         if (type !== "Basic") {
             const error = new Error(
-                "Неавторизовано: некоректний формат авторизації",
+                "Unauthorized: invalid authorization format",
             );
             error.status = 401;
             return next(error);

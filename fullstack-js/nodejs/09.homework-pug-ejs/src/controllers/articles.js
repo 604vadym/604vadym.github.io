@@ -41,7 +41,8 @@ function getArticlesHandlerAPI(req, res) {
 }
 
 function getArticleByIdHandlerAPI(req, res) {
-    res.status(200).json(req.params.articleId);
+    const article = articles.getItem(req.params.articleId);
+    res.status(200).json(article);
 }
 
 export {

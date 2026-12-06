@@ -1,13 +1,13 @@
 import users from "../model/users.js";
+import { getTheme } from "../utils/helpers.js";
 
 function getUsersHandler(req, res) {
     const acceptHeader = req.headers.accept || "";
-    const theme = req.cookies?.theme || "light";
-    const isAuth = Boolean(req.cookies?.token);
+    const theme = getTheme(req);
     const usersRes = users.get();
 
     if (acceptHeader.includes("text/html")) {
-        res.render("pug/users", { users: usersRes, theme, isAuth });
+        res.render("pug/users", { users: usersRes, theme });
     } else {
         res.status(200).json(usersRes);
     }
@@ -19,12 +19,11 @@ function postUserHandler(req, res) {
 
 function getUserByIdHandler(req, res) {
     const acceptHeader = req.headers.accept || "";
-    const theme = req.cookies?.theme || "light";
-    const isAuth = Boolean(req.cookies?.token);
+    const theme = getTheme(req);
     const user = users.getItem(req.params.userId);
 
     if (acceptHeader.includes("text/html")) {
-        res.render("pug/user-detail", { user, theme, isAuth });
+        res.render("pug/user-detail", { user, theme });
     } else {
         res.status(200).json(user);
     }
@@ -45,7 +44,8 @@ function getUsersHandlerAPI(req, res) {
 }
 
 function getUserByIdHandlerAPI(req, res) {
-    res.status(200).json(req.params.userId);
+    const user = users.getItem(req.params.userId);
+    res.status(200).json(user);
 }
 
 export {

@@ -1,0 +1,946 @@
+diff --git a/fullstack-js/nodejs/04.homework-http-server/src/actions.mjs b/fullstack-js/nodejs/04.homework-http-server/src/actions.mjs
+index a3f2f8e..9fcfbfd 100644
+--- a/fullstack-js/nodejs/04.homework-http-server/src/actions.mjs
++++ b/fullstack-js/nodejs/04.homework-http-server/src/actions.mjs
+@@ -3,7 +3,7 @@ import querystring from "node:querystring";
+ class PayloadError extends Error {}
+ 
+ function escapeHTML(value) {
+-    return value.replace(/[&<>"']/g, (char) => {
++    return String(value).replace(/[&<>"']/g, (char) => {
+         const entities = {
+             "&": "&amp;",
+             "<": "&lt;",
+diff --git a/fullstack-js/nodejs/09.homework-pug-ejs/src/controllers/articles.js b/fullstack-js/nodejs/09.homework-pug-ejs/src/controllers/articles.js
+index 5da74f5..a3fd2f4 100644
+--- a/fullstack-js/nodejs/09.homework-pug-ejs/src/controllers/articles.js
++++ b/fullstack-js/nodejs/09.homework-pug-ejs/src/controllers/articles.js
+@@ -41,7 +41,8 @@ function getArticlesHandlerAPI(req, res) {
+ }
+ 
+ function getArticleByIdHandlerAPI(req, res) {
+-    res.status(200).json(req.params.articleId);
++    const article = articles.getItem(req.params.articleId);
++    res.status(200).json(article);
+ }
+ 
+ export {
+diff --git a/fullstack-js/nodejs/09.homework-pug-ejs/src/controllers/users.js b/fullstack-js/nodejs/09.homework-pug-ejs/src/controllers/users.js
+index bba2212..939fd5e 100644
+--- a/fullstack-js/nodejs/09.homework-pug-ejs/src/controllers/users.js
++++ b/fullstack-js/nodejs/09.homework-pug-ejs/src/controllers/users.js
+@@ -41,7 +41,8 @@ function getUsersHandlerAPI(req, res) {
+ }
+ 
+ function getUserByIdHandlerAPI(req, res) {
+-    res.status(200).json(req.params.userId);
++    const user = users.getItem(req.params.userId);
++    res.status(200).json(user);
+ }
+ 
+ export {
+diff --git a/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/controllers/articles.js b/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/controllers/articles.js
+index 7ba2a22..437b141 100644
+--- a/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/controllers/articles.js
++++ b/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/controllers/articles.js
+@@ -1,16 +1,15 @@
+ import articles from "../model/articles.js";
++import { getTheme } from "../utils/helpers.js";
+ 
+ function getArticlesHandler(req, res) {
+     const acceptHeader = req.headers.accept || "";
+-    const theme = req.cookies?.theme || "light";
+-    const isAuth = Boolean(req.cookies?.token);
++    const theme = getTheme(req);
+     const articlesRes = articles.get();
+ 
+     if (acceptHeader.includes("text/html")) {
+         res.render("ejs/articles.ejs", {
+             articles: articlesRes,
+             theme,
+-            isAuth,
+         });
+     } else {
+         res.status(200).json(articlesRes);
+@@ -23,12 +22,11 @@ function postArticleHandler(req, res) {
+ 
+ function getArticleByIdHandler(req, res) {
+     const acceptHeader = req.headers.accept || "";
+-    const theme = req.cookies?.theme || "light";
+-    const isAuth = Boolean(req.cookies?.token);
++    const theme = getTheme(req);
+     const article = articles.getItem(req.params.articleId);
+ 
+     if (acceptHeader.includes("text/html")) {
+-        res.render("ejs/article-detail.ejs", { article, theme, isAuth });
++        res.render("ejs/article-detail.ejs", { article, theme });
+     } else {
+         res.status(200).json(article);
+     }
+@@ -49,7 +47,8 @@ function getArticlesHandlerAPI(req, res) {
+ }
+ 
+ function getArticleByIdHandlerAPI(req, res) {
+-    res.status(200).json(req.params.articleId);
++    const article = articles.getItem(req.params.articleId);
++    res.status(200).json(article);
+ }
+ 
+ export {
+diff --git a/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/controllers/login.js b/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/controllers/login.js
+index 4fe9ca4..96a6380 100644
+--- a/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/controllers/login.js
++++ b/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/controllers/login.js
+@@ -1,12 +1,18 @@
+ import jwt from "jsonwebtoken";
++import { getTheme } from "../utils/helpers.js";
+ 
++// Login functionality is provided for demonstration purposes,
++// allowing manual testing of the protected route.
++// Logout functionality is intentionally omitted in this educational project.
+ function postLoginHandler(req, res, next) {
+-    const currentTheme = req.cookies?.theme || "light";
++    const currentTheme = getTheme(req);
+     const { username, password } = req.body;
+ 
++    // Username and password validation is intentionally minimal and purely formal.
++    // Credentials are used only for demonstration purposes, not for real authentication.
+     if (!username || !password) {
+         const error = new Error(
+-            "Некоректний запит: необхідно вказати ім'я користувача та пароль",
++            "Invalid request: username and password are required",
+         );
+         error.status = 400;
+         return next(error);
+@@ -14,12 +20,13 @@ function postLoginHandler(req, res, next) {
+ 
+     if (password.length < 7) {
+         const error = new Error(
+-            "Некоректний запит: мінімальна довжина пароля — 7 символів",
++            "Invalid request: password must be at least 7 characters long",
+         );
+         error.status = 400;
+         return next(error);
+     }
+ 
++    // Hardcoded JWT secret is used intentionally for demonstration purposes in this educational project.
+     const token = jwt.sign(
+         { username },
+         "888888880123456789987654321001234567899876543210012345678998765432100123456789987654321088888888",
+@@ -36,11 +43,11 @@ function postLoginHandler(req, res, next) {
+ 
+     res.status(200).send(`
+     <!DOCTYPE html>
+-    <html lang="uk">
++    <html lang="en">
+     <head>
+         <meta charset="UTF-8">
+         <meta name="viewport" content="width=device-width, initial-scale=1.0">
+-        <title>Вхід виконано - Express Сервер</title>
++        <title>Login Successful - Express Server</title>
+         <link rel="icon" href="/favicon.ico">
+         <link rel="stylesheet" href="/css/styles.css">
+     </head>
+@@ -48,20 +55,20 @@ function postLoginHandler(req, res, next) {
+         <div class="container">
+             <div class="card">
+                 <div class="card-header">
+-                    <h1>✅ Ви успішно увійшли</h1>
++                    <h1>✅ You have successfully logged in</h1>
+                 </div>
+                 <div class="card-body">
+                     <p style="text-align: center; margin-bottom: 20px;">
+-                        Авторизація пройшла успішно. Тепер ви можете перейти до захищених розділів:
++                        Login successful. You can now access the protected sections:
+                     </p>
+                     <div style="text-align: center; margin: 25px 0;">
+-                        <a href="/protected" class="nav-link" style="font-size: 1.15em; padding: 14px 32px;">🔒 Перейти до захищеного розділу</a>
++                        <a href="/protected" class="nav-link" style="font-size: 1.15em; padding: 14px 32px;">🔒 Go to Protected Area</a>
+                     </div>
+                     <div class="navigation">
+-                        <a href="/articles" class="nav-link">📚 Всі статті</a>
+-                        <a href="/users" class="nav-link">👥 Користувачі</a>
+-                        <a href="/theme" class="nav-link">🎨 Змінити тему</a>
+-                        <a href="/" class="nav-link">🏠 На головну</a>
++                        <a href="/articles" class="nav-link">📚 All Articles</a>
++                        <a href="/users" class="nav-link">👥 Users</a>
++                        <a href="/theme" class="nav-link">🎨 Change Theme</a>
++                        <a href="/" class="nav-link">🏠 Home</a>
+                     </div>
+                 </div>
+             </div>
+@@ -71,16 +78,18 @@ function postLoginHandler(req, res, next) {
+ `);
+ }
+ 
++// The login page remains directly accessible for demonstration
++// and manual testing purposes, regardless of the current authentication state.
+ function getLoginHandler(req, res) {
+-    const currentTheme = req.cookies?.theme || "light";
++    const currentTheme = getTheme(req);
+ 
+     res.status(200).send(`
+         <!DOCTYPE html>
+-        <html lang="uk">
++        <html lang="en">
+         <head>
+             <meta charset="UTF-8">
+             <meta name="viewport" content="width=device-width, initial-scale=1.0">
+-            <title>Вхід - Express Сервер</title>
++            <title>Login - Express Server</title>
+             <link rel="icon" href="/favicon.ico">
+             <link rel="stylesheet" href="/css/styles.css">
+         </head>
+@@ -88,12 +97,12 @@ function getLoginHandler(req, res) {
+             <div class="container">
+                 <div class="card" style="max-width: 500px; margin: 40px auto;">
+                     <div class="card-header">
+-                        <h1>🔑 Вхід у систему</h1>
++                        <h1>🔑 Login</h1>
+                     </div>
+                     <div class="card-body">
+                         <form action="/login" method="POST">
+                             <div style="margin-bottom: 15px;">
+-                                <label class="detail-label" for="username">Ім'я користувача:</label>
++                                <label class="detail-label" for="username">Username:</label>
+                                 <input 
+                                     type="text" 
+                                     id="username" 
+@@ -103,7 +112,7 @@ function getLoginHandler(req, res) {
+                                 >
+                             </div>
+                             <div style="margin-bottom: 20px;">
+-                                <label class="detail-label" for="password">Пароль (мін. 7 символів):</label>
++                                <label class="detail-label" for="password">Password (min. 7 characters):</label>
+                                 <input 
+                                     type="password" 
+                                     id="password" 
+@@ -115,14 +124,14 @@ function getLoginHandler(req, res) {
+                             </div>
+                             <div style="text-align: center;">
+                                 <button type="submit" class="nav-link" style="border: none; cursor: pointer; font-family: inherit; font-size: 1em;">
+-                                    Увійти
++                                    Log In
+                                 </button>
+                             </div>
+                         </form>
+ 
+                         <div class="navigation" style="margin-top: 25px; margin-bottom: 0;">
+-                            <a href="/theme" class="nav-link">🎨 Змінити тему</a>
+-                            <a href="/" class="nav-link">🏠 На головну</a>
++                            <a href="/theme" class="nav-link">🎨 Change Theme</a>
++                            <a href="/" class="nav-link">🏠 Home</a>
+                         </div>
+                     </div>
+                 </div>
+diff --git a/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/controllers/protected.js b/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/controllers/protected.js
+index 4a2154f..fc2a8e5 100644
+--- a/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/controllers/protected.js
++++ b/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/controllers/protected.js
+@@ -1,14 +1,17 @@
++import { escapeHTML } from "../utils/helpers.js";
++import { getTheme } from "../utils/helpers.js";
++
+ function getProtectedHandler(req, res) {
+-    const currentTheme = req.cookies?.theme || "light";
+-    const username = req.username || "Користувач";
++    const currentTheme = getTheme(req);
++    const username = escapeHTML(req.username || "User");
+ 
+     res.status(200).send(`
+         <!DOCTYPE html>
+-        <html lang="uk">
++        <html lang="en">
+         <head>
+             <meta charset="UTF-8">
+             <meta name="viewport" content="width=device-width, initial-scale=1.0">
+-            <title>Захищений маршрут - Express Сервер</title>
++            <title>Protected Route - Express Server</title>
+             <link rel="icon" href="/favicon.ico">
+             <link rel="stylesheet" href="/css/styles.css">
+         </head>
+@@ -16,18 +19,18 @@ function getProtectedHandler(req, res) {
+             <div class="container">
+                 <div class="card">
+                     <div class="card-header">
+-                        <h1>🔒 Захищений маршрут</h1>
++                        <h1>🔒 Protected Route</h1>
+                     </div>
+                     <div class="card-body">
+-                        <h2 style="text-align: center;">👋 Вітаємо, ${username}!</h2>
++                        <h2 style="text-align: center;">👋 Welcome, ${username}!</h2>
+                         <p style="text-align: center; margin-bottom: 20px;">
+-                            Ви зайшли на захищений маршрут. Доступ підтверджено за допомогою JWT!
++                            You have accessed a protected route. Access verified using JWT!
+                         </p>
+                         <div class="navigation">
+-                            <a href="/articles" class="nav-link">📚 Всі статті</a>
+-                            <a href="/users" class="nav-link">👥 Користувачі</a>
+-                            <a href="/theme" class="nav-link">🎨 Змінити тему</a>
+-                            <a href="/" class="nav-link">🏠 На головну</a>
++                            <a href="/articles" class="nav-link">📚 All Articles</a>
++                            <a href="/users" class="nav-link">👥 Users</a>
++                            <a href="/theme" class="nav-link">🎨 Change Theme</a>
++                            <a href="/" class="nav-link">🏠 Home</a>
+                         </div>
+                     </div>
+                 </div>
+diff --git a/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/controllers/root.js b/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/controllers/root.js
+index 0e1e1f3..5b0b567 100644
+--- a/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/controllers/root.js
++++ b/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/controllers/root.js
+@@ -1,14 +1,18 @@
++import { getTheme } from "../utils/helpers.js";
++
++// Login and Protected Area links are intentionally always visible
++// to simplify manual testing and demonstration of JWT authentication.
++// This is an educational project, not a complete user-facing application.
+ function getRootHandler(req, res) {
+-    const currentTheme = req.cookies?.theme || "light";
+-    const isAuth = Boolean(req.cookies?.token);
++    const currentTheme = getTheme(req);
+ 
+     res.status(200).send(`
+         <!DOCTYPE html>
+-        <html lang="uk">
++        <html lang="en">
+         <head>
+             <meta charset="UTF-8">
+             <meta name="viewport" content="width=device-width, initial-scale=1.0">
+-            <title>Головна сторінка - Express Сервер</title>
++            <title>Home - Express Server</title>
+             <link rel="icon" href="/favicon.ico">
+             <link rel="stylesheet" href="/css/styles.css">
+         </head>
+@@ -16,22 +20,19 @@ function getRootHandler(req, res) {
+             <div class="container">
+                 <div class="card">
+                     <div class="card-header">
+-                        <h1>🏠 Головна сторінка</h1>
++                        <h1>🏠 Home</h1>
+                     </div>
+                     <div class="card-body">
+                         <p style="text-align: center; margin-bottom: 20px;">
+-                            Вітаємо на сервері Express! Оберіть потрібний розділ:
++                            Welcome to the Express server! Choose a section:
+                         </p>
+-                        <div class="navigation">
+-                            <a href="/articles" class="nav-link">📚 Всі статті</a>
+-                            <a href="/users" class="nav-link">👥 Переглянути користувачів</a>
+-                            <a href="/theme" class="nav-link">🎨 Змінити тему</a>
+-                            ${
+-                                isAuth
+-                                    ? `<a href="/protected" class="nav-link">🔒 Захищений розділ</a>`
+-                                    : `<a href="/login" class="nav-link">🔑 Увійти</a>`
+-                            }
+-                        </div>
++                            <div class="navigation">
++                                <a href="/articles" class="nav-link">📚 All Articles</a>
++                                <a href="/users" class="nav-link">👥 View Users</a>
++                                <a href="/theme" class="nav-link">🎨 Change Theme</a>
++                                <a href="/protected" class="nav-link">🔒 Protected Area</a>
++                               <a href="/login" class="nav-link">🔑 Login</a>
++                            </div>
+                     </div>
+                 </div>
+             </div>
+diff --git a/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/controllers/theme.js b/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/controllers/theme.js
+index dd3f812..563b10f 100644
+--- a/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/controllers/theme.js
++++ b/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/controllers/theme.js
+@@ -1,33 +1,31 @@
++import { getTheme } from "../utils/helpers.js";
++
+ function getThemeHandler(req, res) {
+-    const currentTheme = req.cookies?.theme || "light";
+-    const isAuth = Boolean(req.cookies?.token);
++    const currentTheme = getTheme(req);
+ 
+     res.status(200).send(`
+     <!DOCTYPE html>
+-    <html lang="uk">
++    <html lang="en">
+     <head>
+         <meta charset="UTF-8">
+         <meta name="viewport" content="width=device-width, initial-scale=1.0">
+-        <title>Налаштування теми</title>
++        <title>Theme Settings</title>
+         <link rel="stylesheet" href="/css/styles.css">
+     </head>
+     <body class="${currentTheme}" style="padding: 20px;">
+-        <h1>Поточна тема: ${currentTheme}</h1>
+-        <p>Оберіть бажану тему оформлення:</p>
++        <h1>Current Theme: ${currentTheme}</h1>
++        <p>Choose your preferred theme:</p>
+         <ul style="margin: 20px 0 20px 20px;">
+-            <li><a href="/theme/dark">Увімкнути темну тему</a></li>
+-            <li><a href="/theme/light">Увімкнути світлу тему</a></li>
++            <li><a href="/theme/dark">Enable Dark Theme</a></li>
++            <li><a href="/theme/light">Enable Light Theme</a></li>
+         </ul>
+ 
+         <div class="navigation">
+-            <a href="/articles" class="nav-link">📚 Всі статті</a>
+-            <a href="/users" class="nav-link">👥 Переглянути користувачів</a>
+-            ${
+-                isAuth
+-                    ? `<a href="/protected" class="nav-link">🔒 Захищений розділ</a>`
+-                    : `<a href="/login" class="nav-link">🔑 Увійти</a>`
+-            }
+-            <a href="/" class="nav-link">🏠 На головну</a>
++            <a href="/articles" class="nav-link">📚 All Articles</a>
++            <a href="/users" class="nav-link">👥 View Users</a>
++            <a href="/protected" class="nav-link">🔒 Protected Area</a>
++            <a href="/login" class="nav-link">🔑 Login</a>
++            <a href="/" class="nav-link">🏠 Home</a>
+         </div>
+     </body>
+     </html>
+diff --git a/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/controllers/users.js b/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/controllers/users.js
+index cb0099c..ce631c2 100644
+--- a/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/controllers/users.js
++++ b/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/controllers/users.js
+@@ -1,13 +1,13 @@
+ import users from "../model/users.js";
++import { getTheme } from "../utils/helpers.js";
+ 
+ function getUsersHandler(req, res) {
+     const acceptHeader = req.headers.accept || "";
+-    const theme = req.cookies?.theme || "light";
+-    const isAuth = Boolean(req.cookies?.token);
++    const theme = getTheme(req);
+     const usersRes = users.get();
+ 
+     if (acceptHeader.includes("text/html")) {
+-        res.render("pug/users", { users: usersRes, theme, isAuth });
++        res.render("pug/users", { users: usersRes, theme });
+     } else {
+         res.status(200).json(usersRes);
+     }
+@@ -19,12 +19,11 @@ function postUserHandler(req, res) {
+ 
+ function getUserByIdHandler(req, res) {
+     const acceptHeader = req.headers.accept || "";
+-    const theme = req.cookies?.theme || "light";
+-    const isAuth = Boolean(req.cookies?.token);
++    const theme = getTheme(req);
+     const user = users.getItem(req.params.userId);
+ 
+     if (acceptHeader.includes("text/html")) {
+-        res.render("pug/user-detail", { user, theme, isAuth });
++        res.render("pug/user-detail", { user, theme });
+     } else {
+         res.status(200).json(user);
+     }
+@@ -45,7 +44,8 @@ function getUsersHandlerAPI(req, res) {
+ }
+ 
+ function getUserByIdHandlerAPI(req, res) {
+-    res.status(200).json(req.params.userId);
++    const user = users.getItem(req.params.userId);
++    res.status(200).json(user);
+ }
+ 
+ export {
+diff --git a/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/middleware/access.js b/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/middleware/access.js
+index b3b8228..9a2ea08 100644
+--- a/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/middleware/access.js
++++ b/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/middleware/access.js
+@@ -9,14 +9,14 @@ function demoArticleAccess(req, res, next) {
+ 
+         if (method === "POST" || method === "PUT" || method === "DELETE") {
+             if (!authHeader) {
+-                const error = new Error("Доступ заборонено");
++                const error = new Error("Access denied");
+                 error.status = 403;
+                 return next(error);
+             }
+ 
+             if (type !== "Basic") {
+                 const error = new Error(
+-                    "Доступ заборонено: некоректний формат авторизації",
++                    "Access denied: invalid authorization format",
+                 );
+                 error.status = 403;
+                 return next(error);
+@@ -24,7 +24,7 @@ function demoArticleAccess(req, res, next) {
+ 
+             if (!role) {
+                 const error = new Error(
+-                    "Доступ заборонено: необхідно вказати роль",
++                    "Access denied: role must be specified",
+                 );
+                 error.status = 403;
+                 return next(error);
+@@ -33,7 +33,7 @@ function demoArticleAccess(req, res, next) {
+ 
+         if (method === "DELETE" && role !== "admin") {
+             const error = new Error(
+-                "Доступ заборонено: потрібні права адміністратора",
++                "Access denied: administrator privileges required",
+             );
+             error.status = 403;
+             return next(error);
+diff --git a/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/middleware/auth-jwt.js b/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/middleware/auth-jwt.js
+index 78ca733..4634c3f 100644
+--- a/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/middleware/auth-jwt.js
++++ b/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/middleware/auth-jwt.js
+@@ -4,21 +4,22 @@ function authJWT(req, res, next) {
+     const token = req.cookies.token;
+ 
+     if (!token) {
+-        const error = new Error("Неавторизовано: потрібен токен");
++        const error = new Error("Unauthorized: token required");
+         error.status = 401;
+         return next(error);
+     }
+ 
++    // Hardcoded JWT secret is used intentionally for demonstration purposes in this educational project.
+     jwt.verify(
+         token,
+         "888888880123456789987654321001234567899876543210012345678998765432100123456789987654321088888888",
+-        (err, { username }) => {
++        (err, user) => {
+             if (err) {
+-                const error = new Error("Доступ заборонено: токен недійсний");
++                const error = new Error("Access denied: invalid token");
+                 error.status = 403;
+                 return next(error);
+             }
+-            req.username = username;
++            req.username = user.username;
+             next();
+         },
+     );
+diff --git a/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/middleware/auth.js b/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/middleware/auth.js
+index 316f12a..2edc4d0 100644
+--- a/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/middleware/auth.js
++++ b/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/middleware/auth.js
+@@ -18,14 +18,14 @@ function strictAuth(req, res, next) {
+         const [type, credentials] = authHeader?.trim().split(/\s+/) ?? [];
+ 
+         if (!authHeader || !credentials) {
+-            const error = new Error("Неавторизовано: облікові дані не надано");
++            const error = new Error("Unauthorized: credentials not provided");
+             error.status = 401;
+             return next(error);
+         }
+ 
+         if (type !== "Basic") {
+             const error = new Error(
+-                "Неавторизовано: некоректний формат авторизації",
++                "Unauthorized: invalid authorization format",
+             );
+             error.status = 401;
+             return next(error);
+diff --git a/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/middleware/error.js b/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/middleware/error.js
+index 6cf37ba..030cf9c 100644
+--- a/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/middleware/error.js
++++ b/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/middleware/error.js
+@@ -1,14 +1,15 @@
++import { getTheme } from "../utils/helpers.js";
++
+ function notFoundHandler(req, res, next) {
+-    const error = new Error("Сторінку не знайдено");
++    const error = new Error("Page not found");
+     error.status = 404;
+     next(error);
+ }
+ 
+ function errorHandler(err, req, res, next) {
++    const currentTheme = getTheme(req);
+     const statusCode = err.status || 500;
+-    const message = err.message || "Внутрішня помилка сервера";
+-    const currentTheme = req.cookies?.theme || "light";
+-    const isAuth = Boolean(req.cookies?.token);
++    const message = err.message || "Internal Server Error";
+ 
+     console.error(
+         `[Error ${statusCode}]: ${message} ${new Date().toISOString()}`,
+@@ -20,11 +21,11 @@ function errorHandler(err, req, res, next) {
+ 
+     res.status(statusCode).send(`
+         <!DOCTYPE html>
+-        <html lang="uk">
++        <html lang="en">
+         <head>
+             <meta charset="UTF-8">
+             <meta name="viewport" content="width=device-width, initial-scale=1.0">
+-            <title>Помилка ${statusCode} - Express Сервер</title>
++            <title>Error ${statusCode} - Express Server</title>
+             <link rel="icon" href="/favicon.ico">
+             <link rel="stylesheet" href="/css/styles.css">
+         </head>
+@@ -32,22 +33,19 @@ function errorHandler(err, req, res, next) {
+             <div class="container">
+                 <div class="card">
+                     <div class="card-header">
+-                        <h1>⚠️ Помилка ${statusCode}</h1>
++                        <h1>⚠️ Error ${statusCode}</h1>
+                     </div>
+                     <div class="card-body">
+                         <div class="empty-state">
+                             <h3>${message}</h3>
+-                            <p>Спробуйте повернутися на головну сторінку або перейти до іншого розділу.</p>
++                            <p>Try returning to the home page or navigating to another section.</p>
+                         </div>
+                         <div class="navigation">
+-                            <a href="/" class="nav-link">🏠 На головну</a>
+-                            <a href="/articles" class="nav-link">📚 Всі статті</a>
+-                            <a href="/users" class="nav-link">👥 Користувачі</a>
+-                            ${
+-                                isAuth
+-                                    ? `<a href="/protected" class="nav-link">🔒 Захищений розділ</a>`
+-                                    : `<a href="/login" class="nav-link">🔑 Увійти</a>`
+-                            }
++                            <a href="/" class="nav-link">🏠 Home</a>
++                            <a href="/articles" class="nav-link">📚 All Articles</a>
++                            <a href="/users" class="nav-link">👥 Users</a>
++                            <a href="/protected" class="nav-link">🔒 Protected Area</a>
++                            <a href="/login" class="nav-link">🔑 Login</a>
+                         </div>
+                     </div>
+                 </div>
+diff --git a/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/middleware/exist.js b/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/middleware/exist.js
+index f0dead7..86a0134 100644
+--- a/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/middleware/exist.js
++++ b/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/middleware/exist.js
+@@ -3,7 +3,7 @@ import articles from "../model/articles.js";
+ 
+ function checkUserExists(req, res, next) {
+     if (!users.isExists(req.params.userId)) {
+-        const error = new Error("Користувача не знайдено");
++        const error = new Error("User not found");
+         error.status = 404;
+         return next(error);
+     }
+@@ -15,7 +15,7 @@ function checkUserExists(req, res, next) {
+ 
+ function checkArticleExists(req, res, next) {
+     if (!articles.isExists(req.params.articleId)) {
+-        const error = new Error("Статтю не знайдено");
++        const error = new Error("Article not found");
+         error.status = 404;
+         return next(error);
+     }
+diff --git a/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/middleware/log.js b/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/middleware/log.js
+index 8b81e17..6552d8d 100644
+--- a/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/middleware/log.js
++++ b/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/middleware/log.js
+@@ -11,6 +11,9 @@ function logRequests(req, res, next) {
+         (req.method === "POST" || req.method === "PUT") &&
+         Object.keys(req.body ?? {}).length > 0
+     ) {
++        // Demonstration-only request logger. It logs the entire request body,
++        // including sensitive data such as passwords. This is intentional for
++        // educational purposes and must not be used in real projects.
+         console.log(`  Request body:`, JSON.stringify(req.body));
+     }
+ 
+diff --git a/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/middleware/validate.js b/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/middleware/validate.js
+index 8e120f9..6cf13a3 100644
+--- a/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/middleware/validate.js
++++ b/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/middleware/validate.js
+@@ -3,14 +3,14 @@ function validateUserData(req, res, next) {
+     const isValid = typeof name === "string" && name.trim().length > 0;
+ 
+     if (!isValid) {
+-        const error = new Error("Некоректний запит");
++        const error = new Error("Invalid request");
+         error.status = 400;
+         return next(error);
+     }
+ 
+     if (name.length > 100) {
+         const error = new Error(
+-            "Некоректний запит: максимальна довжина імені - 100 символів",
++            "Invalid request: maximum name length is 100 characters",
+         );
+         error.status = 400;
+         return next(error);
+@@ -27,14 +27,14 @@ function validateArticleData(req, res, next) {
+     const isValid = typeof title === "string" && title.trim().length > 0;
+ 
+     if (!isValid) {
+-        const error = new Error("Некоректний запит");
++        const error = new Error("Invalid request");
+         error.status = 400;
+         return next(error);
+     }
+ 
+     if (title.length > 200) {
+         const error = new Error(
+-            "Некоректний запит: максимальна довжина заголовка - 200 символів",
++            "Invalid request: maximum title length is 200 characters",
+         );
+         error.status = 400;
+         return next(error);
+diff --git a/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/routes/theme.js b/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/routes/theme.js
+index bdba07f..d9db4fc 100644
+--- a/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/routes/theme.js
++++ b/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/routes/theme.js
+@@ -7,6 +7,8 @@ import {
+ 
+ const router = express.Router();
+ 
++// Theme switching uses GET routes intentionally to allow manual browser-based
++// testing through simple links, without a separate frontend or fetch requests.
+ router.route("/").get(getThemeHandler);
+ router.route("/dark").get(getThemeDarkHandler);
+ router.route("/light").get(getThemeLightHandler);
+diff --git a/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/utils/helpers.js b/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/utils/helpers.js
+new file mode 100644
+index 0000000..c0079dc
+--- /dev/null
++++ b/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/utils/helpers.js
+@@ -0,0 +1,23 @@
++const ALLOWED_THEMES = ["light", "dark"];
++
++function getTheme(req) {
++    const theme = req.cookies?.theme;
++
++    return ALLOWED_THEMES.includes(theme) ? theme : "light";
++}
++
++function escapeHTML(value) {
++    return String(value).replace(/[&<>"']/g, (char) => {
++        const entities = {
++            "&": "&amp;",
++            "<": "&lt;",
++            ">": "&gt;",
++            '"': "&quot;",
++            "'": "&#39;",
++        };
++
++        return entities[char];
++    });
++}
++
++export { escapeHTML, getTheme };
+diff --git a/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/views/ejs/article-detail.ejs b/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/views/ejs/article-detail.ejs
+index 0ed0770..c360e0e 100644
+--- a/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/views/ejs/article-detail.ejs
++++ b/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/views/ejs/article-detail.ejs
+@@ -1,9 +1,9 @@
+ <!DOCTYPE html>
+-<html lang="uk">
++<html lang="en">
+   <head>
+     <meta charset="UTF-8" />
+     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+-    <title>Стаття: <%= article.title %> - Express Сервер</title>
++    <title>Article: <%= article.title %> - Express Server</title>
+     <link rel="icon" href="/favicon.ico" />
+     <link rel="stylesheet" href="/css/styles.css" />
+   </head>
+@@ -11,37 +11,28 @@
+   <body class="<%= theme %>">
+     <div class="container">
+       <div class="navigation">
+-        <a href="/articles" class="nav-link back-link">← Назад до списку</a>
++        <a href="/articles" class="nav-link back-link">← Back to Articles</a>
+       </div>
+ 
+       <div class="detail-page">
+-        <h1 class="detail-title">📖 Деталі статті</h1>
++        <h1 class="detail-title">📖 Article Details</h1>
+ 
+         <div class="detail-info">
+-          <div class="detail-label">Назва статті:</div>
++          <div class="detail-label">Article Title:</div>
+           <div class="detail-value"><%= article.title %></div>
+ 
+-          <div class="detail-label">Ідентифікатор:</div>
++          <div class="detail-label">ID:</div>
+           <div class="detail-value"><%= article.id %></div>
+-
+-          <div class="detail-label">Дата створення:</div>
+-          <div class="detail-value">
+-            <%= new Date().toLocaleString('uk-UA') %>
+-          </div>
+         </div>
+ 
+         <div class="navigation">
+-          <a href="/articles" class="nav-link">📚 Всі статті</a>
+-          <a href="/users" class="nav-link">👥 Переглянути користувачів</a>
+-          <a href="/theme" class="nav-link">🎨 Змінити тему</a>
+-          <% if (isAuth) { %>
+-            <a href="/protected" class="nav-link">🔒 Захищений розділ</a>
+-          <% } else { %>
+-            <a href="/login" class="nav-link">🔑 Увійти</a>
+-          <% } %>
+-          <a href="/" class="nav-link">🏠 На головну</a>
++          <a href="/articles" class="nav-link">📚 All Articles</a>
++          <a href="/users" class="nav-link">👥 View Users</a>
++          <a href="/protected" class="nav-link">🔒 Protected Area</a>
++          <a href="/login" class="nav-link">🔑 Login</a>
++          <a href="/" class="nav-link">🏠 Home</a>
+         </div>
+       </div>
+     </div>
+   </body>
+-</html>
+\ No newline at end of file
++</html>
+diff --git a/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/views/ejs/articles.ejs b/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/views/ejs/articles.ejs
+index d88af4d..f535990 100644
+--- a/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/views/ejs/articles.ejs
++++ b/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/views/ejs/articles.ejs
+@@ -1,10 +1,10 @@
+ <!DOCTYPE html>
+-<html lang="uk">
++<html lang="en">
+ 
+ <head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+-  <title>Список статей - Express Сервер</title>
++  <title>Articles - Express Server</title>
+   <link rel="icon" href="/favicon.ico">
+   <link rel="stylesheet" href="/css/styles.css">
+ </head>
+@@ -13,8 +13,8 @@
+   <div class="container">
+     <div class="card">
+       <div class="card-header">
+-        <h1>📚 Статті</h1>
+-        <div class="badge">Всього: <%= articles.length %>
++        <h1>📚 Articles</h1>
++        <div class="badge">Total: <%= articles.length %>
+         </div>
+       </div>
+       <div class="card-body">
+@@ -32,20 +32,17 @@
+           </div>
+           <% } else { %>
+             <div class="empty-state">
+-              <h3>📭 Немає статей</h3>
+-              <p>Список статей порожній</p>
++              <h3>📭 No Articles</h3>
++              <p>The article list is empty</p>
+             </div>
+             <% } %>
+ 
+               <div class="navigation">
+-                <a href="/users" class="nav-link">👥 Переглянути користувачів</a>
+-                <a href="/theme" class="nav-link">🎨 Змінити тему</a>
+-                <% if (isAuth) { %>
+-                  <a href="/protected" class="nav-link">🔒 Захищений розділ</a>
+-                <% } else { %>
+-                  <a href="/login" class="nav-link">🔑 Увійти</a>
+-                <% } %>
+-                <a href="/" class="nav-link">🏠 На головну</a>
++                <a href="/users" class="nav-link">👥 View Users</a>
++                <a href="/theme" class="nav-link">🎨 Change Theme</a>
++                <a href="/protected" class="nav-link">🔒 Protected Area</a>
++                <a href="/login" class="nav-link">🔑 Login</a>
++                <a href="/" class="nav-link">🏠 Home</a>
+               </div>
+       </div>
+     </div>
+diff --git a/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/views/pug/user-detail.pug b/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/views/pug/user-detail.pug
+index a0d3ec4..6c889ec 100644
+--- a/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/views/pug/user-detail.pug
++++ b/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/views/pug/user-detail.pug
+@@ -1,35 +1,31 @@
++
+ doctype html
+-html(lang="uk")
++html(lang="en")
+   head
+     meta(charset="UTF-8")
+     meta(name="viewport", content="width=device-width, initial-scale=1.0")
+-    title= `Користувач: ${user.name} - Express Сервер`
++    title= `User: ${user.name} - Express Server`
+     link(rel="icon" href="/favicon.ico")
+     link(rel="stylesheet", href="/css/styles.css")
+   body(class=theme)
+     .container
+       .navigation
+-        a.nav-link.back-link(href="/users") ← Назад до списку
++        a.nav-link.back-link(href="/users") ← Back to Users
+       
+       .detail-page
+-        h1.detail-title 👤 Деталі користувача
++        h1.detail-title 👤 User Details
+         
+         .detail-info
+-          .detail-label Ім'я користувача:
++          .detail-label Username:
+           .detail-value= user.name
+           
+-          .detail-label Ідентифікатор:
++          .detail-label ID:
+           .detail-value= user.id
+-          
+-          .detail-label Дата створення:
+-          .detail-value= new Date().toLocaleString('uk-UA')
+         
+         .navigation
+-          a.nav-link(href="/users") 👥 Всі користувачі
+-          a.nav-link(href="/articles") 📚 Переглянути статті
+-          a.nav-link(href="/theme") 🎨 Змінити тему
+-          if isAuth
+-            a.nav-link(href="/protected") 🔒 Захищений розділ
+-          else
+-            a.nav-link(href="/login") 🔑 Увійти
+-          a.nav-link(href="/") 🏠 На головну
+\ No newline at end of file
++          a.nav-link(href="/users") 👥 All Users
++          a.nav-link(href="/articles") 📚 View Articles
++          a.nav-link(href="/theme") 🎨 Change Theme
++          a.nav-link(href="/protected") 🔒 Protected Area
++          a.nav-link(href="/login") 🔑 Login
++          a.nav-link(href="/") 🏠 Home
+\ No newline at end of file
+diff --git a/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/views/pug/users.pug b/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/views/pug/users.pug
+index 76ebdc8..5e89e4f 100644
+--- a/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/views/pug/users.pug
++++ b/fullstack-js/nodejs/10.homework-static-files-cookies-jwt/src/views/pug/users.pug
+@@ -1,17 +1,17 @@
+ doctype html
+-html(lang="uk")
++html(lang="en")
+   head
+     meta(charset="UTF-8")
+     meta(name="viewport", content="width=device-width, initial-scale=1.0")
+-    title Список користувачів - Express Сервер
++    title User List - Express Server
+     link(rel="icon" href="/favicon.ico")
+     link(rel="stylesheet", href="/css/styles.css")
+   body(class=theme)
+     .container
+       .card
+         .card-header
+-          h1 👥 Користувачі
+-          .badge= `Всього: ${users.length}`
++          h1 👥 Users
++          .badge= `Total: ${users.length}`
+         .card-body
+           if users && users.length > 0
+             .users-list
+@@ -21,14 +21,13 @@ html(lang="uk")
+                   .user-id ID: #{user.id}
+           else
+             .empty-state
+-              h3 📭 Немає користувачів
+-              p Список користувачів порожній
++              h3 📭 No Users
++              p The user list is empty
+           
+           .navigation
+-            a.nav-link(href="/articles") 📚 Переглянути статті
+-            a.nav-link(href="/theme") 🎨 Змінити тему
+-            if isAuth
+-              a.nav-link(href="/protected") 🔒 Захищений розділ
+-            else
+-              a.nav-link(href="/login") 🔑 Увійти
+-            a.nav-link(href="/") 🏠 На головну
+\ No newline at end of file
++            a.nav-link(href="/users") 👥 All Users
++            a.nav-link(href="/articles") 📚 View Articles
++            a.nav-link(href="/theme") 🎨 Change Theme
++            a.nav-link(href="/protected") 🔒 Protected Area
++            a.nav-link(href="/login") 🔑 Login
++            a.nav-link(href="/") 🏠 Home
+\ No newline at end of file

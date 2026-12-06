@@ -1,14 +1,15 @@
+import { getTheme } from "../utils/helpers.js";
+
 function notFoundHandler(req, res, next) {
-    const error = new Error("Сторінку не знайдено");
+    const error = new Error("Page not found");
     error.status = 404;
     next(error);
 }
 
 function errorHandler(err, req, res, next) {
+    const currentTheme = getTheme(req);
     const statusCode = err.status || 500;
-    const message = err.message || "Внутрішня помилка сервера";
-    const currentTheme = req.cookies?.theme || "light";
-    const isAuth = Boolean(req.cookies?.token);
+    const message = err.message || "Internal Server Error";
 
     console.error(
         `[Error ${statusCode}]: ${message} ${new Date().toISOString()}`,
@@ -20,11 +21,11 @@ function errorHandler(err, req, res, next) {
 
     res.status(statusCode).send(`
         <!DOCTYPE html>
-        <html lang="uk">
+        <html lang="en">
         <head>
             <meta charset="UTF-8">
             <meta name="viewport" content="width=device-width, initial-scale=1.0">
-            <title>Помилка ${statusCode} - Express Сервер</title>
+            <title>Error ${statusCode} - Express Server</title>
             <link rel="icon" href="/favicon.ico">
             <link rel="stylesheet" href="/css/styles.css">
         </head>
@@ -32,22 +33,19 @@ function errorHandler(err, req, res, next) {
             <div class="container">
                 <div class="card">
                     <div class="card-header">
-                        <h1>⚠️ Помилка ${statusCode}</h1>
+                        <h1>⚠️ Error ${statusCode}</h1>
                     </div>
                     <div class="card-body">
                         <div class="empty-state">
                             <h3>${message}</h3>
-                            <p>Спробуйте повернутися на головну сторінку або перейти до іншого розділу.</p>
+                            <p>Try returning to the home page or navigating to another section.</p>
                         </div>
                         <div class="navigation">
-                            <a href="/" class="nav-link">🏠 На головну</a>
-                            <a href="/articles" class="nav-link">📚 Всі статті</a>
-                            <a href="/users" class="nav-link">👥 Користувачі</a>
-                            ${
-                                isAuth
-                                    ? `<a href="/protected" class="nav-link">🔒 Захищений розділ</a>`
-                                    : `<a href="/login" class="nav-link">🔑 Увійти</a>`
-                            }
+                            <a href="/" class="nav-link">🏠 Home</a>
+                            <a href="/articles" class="nav-link">📚 All Articles</a>
+                            <a href="/users" class="nav-link">👥 Users</a>
+                            <a href="/protected" class="nav-link">🔒 Protected Area</a>
+                            <a href="/login" class="nav-link">🔑 Login</a>
                         </div>
                     </div>
                 </div>

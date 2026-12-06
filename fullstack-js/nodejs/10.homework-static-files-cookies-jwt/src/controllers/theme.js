@@ -1,33 +1,31 @@
+import { getTheme } from "../utils/helpers.js";
+
 function getThemeHandler(req, res) {
-    const currentTheme = req.cookies?.theme || "light";
-    const isAuth = Boolean(req.cookies?.token);
+    const currentTheme = getTheme(req);
 
     res.status(200).send(`
     <!DOCTYPE html>
-    <html lang="uk">
+    <html lang="en">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Налаштування теми</title>
+        <title>Theme Settings</title>
         <link rel="stylesheet" href="/css/styles.css">
     </head>
     <body class="${currentTheme}" style="padding: 20px;">
-        <h1>Поточна тема: ${currentTheme}</h1>
-        <p>Оберіть бажану тему оформлення:</p>
+        <h1>Current Theme: ${currentTheme}</h1>
+        <p>Choose your preferred theme:</p>
         <ul style="margin: 20px 0 20px 20px;">
-            <li><a href="/theme/dark">Увімкнути темну тему</a></li>
-            <li><a href="/theme/light">Увімкнути світлу тему</a></li>
+            <li><a href="/theme/dark">Enable Dark Theme</a></li>
+            <li><a href="/theme/light">Enable Light Theme</a></li>
         </ul>
 
         <div class="navigation">
-            <a href="/articles" class="nav-link">📚 Всі статті</a>
-            <a href="/users" class="nav-link">👥 Переглянути користувачів</a>
-            ${
-                isAuth
-                    ? `<a href="/protected" class="nav-link">🔒 Захищений розділ</a>`
-                    : `<a href="/login" class="nav-link">🔑 Увійти</a>`
-            }
-            <a href="/" class="nav-link">🏠 На головну</a>
+            <a href="/articles" class="nav-link">📚 All Articles</a>
+            <a href="/users" class="nav-link">👥 View Users</a>
+            <a href="/protected" class="nav-link">🔒 Protected Area</a>
+            <a href="/login" class="nav-link">🔑 Login</a>
+            <a href="/" class="nav-link">🏠 Home</a>
         </div>
     </body>
     </html>

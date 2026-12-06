@@ -3,7 +3,7 @@ import articles from "../model/articles.js";
 
 function checkUserExists(req, res, next) {
     if (!users.isExists(req.params.userId)) {
-        const error = new Error("Користувача не знайдено");
+        const error = new Error("User not found");
         error.status = 404;
         return next(error);
     }
@@ -15,7 +15,7 @@ function checkUserExists(req, res, next) {
 
 function checkArticleExists(req, res, next) {
     if (!articles.isExists(req.params.articleId)) {
-        const error = new Error("Статтю не знайдено");
+        const error = new Error("Article not found");
         error.status = 404;
         return next(error);
     }

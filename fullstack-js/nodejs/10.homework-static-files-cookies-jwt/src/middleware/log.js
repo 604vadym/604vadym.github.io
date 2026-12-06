@@ -11,6 +11,9 @@ function logRequests(req, res, next) {
         (req.method === "POST" || req.method === "PUT") &&
         Object.keys(req.body ?? {}).length > 0
     ) {
+        // Demonstration-only request logger. It logs the entire request body,
+        // including sensitive data such as passwords. This is intentional for
+        // educational purposes and must not be used in real projects.
         console.log(`  Request body:`, JSON.stringify(req.body));
     }
 

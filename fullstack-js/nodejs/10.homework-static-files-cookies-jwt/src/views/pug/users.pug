@@ -1,17 +1,17 @@
 doctype html
-html(lang="uk")
+html(lang="en")
   head
     meta(charset="UTF-8")
     meta(name="viewport", content="width=device-width, initial-scale=1.0")
-    title Список користувачів - Express Сервер
+    title User List - Express Server
     link(rel="icon" href="/favicon.ico")
     link(rel="stylesheet", href="/css/styles.css")
   body(class=theme)
     .container
       .card
         .card-header
-          h1 👥 Користувачі
-          .badge= `Всього: ${users.length}`
+          h1 👥 Users
+          .badge= `Total: ${users.length}`
         .card-body
           if users && users.length > 0
             .users-list
@@ -21,14 +21,13 @@ html(lang="uk")
                   .user-id ID: #{user.id}
           else
             .empty-state
-              h3 📭 Немає користувачів
-              p Список користувачів порожній
+              h3 📭 No Users
+              p The user list is empty
           
           .navigation
-            a.nav-link(href="/articles") 📚 Переглянути статті
-            a.nav-link(href="/theme") 🎨 Змінити тему
-            if isAuth
-              a.nav-link(href="/protected") 🔒 Захищений розділ
-            else
-              a.nav-link(href="/login") 🔑 Увійти
-            a.nav-link(href="/") 🏠 На головну
+            a.nav-link(href="/users") 👥 All Users
+            a.nav-link(href="/articles") 📚 View Articles
+            a.nav-link(href="/theme") 🎨 Change Theme
+            a.nav-link(href="/protected") 🔒 Protected Area
+            a.nav-link(href="/login") 🔑 Login
+            a.nav-link(href="/") 🏠 Home

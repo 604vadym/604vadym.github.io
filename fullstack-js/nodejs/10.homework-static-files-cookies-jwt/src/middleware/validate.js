@@ -3,14 +3,14 @@ function validateUserData(req, res, next) {
     const isValid = typeof name === "string" && name.trim().length > 0;
 
     if (!isValid) {
-        const error = new Error("Некоректний запит");
+        const error = new Error("Invalid request");
         error.status = 400;
         return next(error);
     }
 
     if (name.length > 100) {
         const error = new Error(
-            "Некоректний запит: максимальна довжина імені - 100 символів",
+            "Invalid request: maximum name length is 100 characters",
         );
         error.status = 400;
         return next(error);
@@ -27,14 +27,14 @@ function validateArticleData(req, res, next) {
     const isValid = typeof title === "string" && title.trim().length > 0;
 
     if (!isValid) {
-        const error = new Error("Некоректний запит");
+        const error = new Error("Invalid request");
         error.status = 400;
         return next(error);
     }
 
     if (title.length > 200) {
         const error = new Error(
-            "Некоректний запит: максимальна довжина заголовка - 200 символів",
+            "Invalid request: maximum title length is 200 characters",
         );
         error.status = 400;
         return next(error);

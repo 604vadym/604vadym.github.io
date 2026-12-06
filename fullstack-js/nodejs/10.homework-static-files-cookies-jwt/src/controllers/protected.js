@@ -1,14 +1,16 @@
+import { escapeHTML, getTheme } from "../utils/helpers.js";
+
 function getProtectedHandler(req, res) {
-    const currentTheme = req.cookies?.theme || "light";
-    const username = req.username || "Користувач";
+    const currentTheme = getTheme(req);
+    const username = escapeHTML(req.username || "User");
 
     res.status(200).send(`
         <!DOCTYPE html>
-        <html lang="uk">
+        <html lang="en">
         <head>
             <meta charset="UTF-8">
             <meta name="viewport" content="width=device-width, initial-scale=1.0">
-            <title>Захищений маршрут - Express Сервер</title>
+            <title>Protected Route - Express Server</title>
             <link rel="icon" href="/favicon.ico">
             <link rel="stylesheet" href="/css/styles.css">
         </head>
@@ -16,18 +18,18 @@ function getProtectedHandler(req, res) {
             <div class="container">
                 <div class="card">
                     <div class="card-header">
-                        <h1>🔒 Захищений маршрут</h1>
+                        <h1>🔒 Protected Route</h1>
                     </div>
                     <div class="card-body">
-                        <h2 style="text-align: center;">👋 Вітаємо, ${username}!</h2>
+                        <h2 style="text-align: center;">👋 Welcome, ${username}!</h2>
                         <p style="text-align: center; margin-bottom: 20px;">
-                            Ви зайшли на захищений маршрут. Доступ підтверджено за допомогою JWT!
+                            You have accessed a protected route. Access verified using JWT!
                         </p>
                         <div class="navigation">
-                            <a href="/articles" class="nav-link">📚 Всі статті</a>
-                            <a href="/users" class="nav-link">👥 Користувачі</a>
-                            <a href="/theme" class="nav-link">🎨 Змінити тему</a>
-                            <a href="/" class="nav-link">🏠 На головну</a>
+                            <a href="/articles" class="nav-link">📚 All Articles</a>
+                            <a href="/users" class="nav-link">👥 Users</a>
+                            <a href="/theme" class="nav-link">🎨 Change Theme</a>
+                            <a href="/" class="nav-link">🏠 Home</a>
                         </div>
                     </div>
                 </div>
