@@ -1,0 +1,31 @@
+{
+    "name": "11.homework-passport",
+    "version": "1.0.0",
+    "type": "module",
+    "main": "src/app.js",
+    "license": "MIT",
+    "devDependencies": {
+        "@testing-library/jest-dom": "^6.6.3",
+        "@vitest/coverage-v8": "3.1.1",
+        "jsdom": "^26.1.0",
+        "nodemon": "^3.1.9",
+        "supertest": "^7.1.0",
+        "vitest": "^3.1.1"
+    },
+    "dependencies": {
+        "cookie-parser": "^1.4.7",
+        "ejs": "^3.1.10",
+        "express": "^5.1.0",
+        "express-session": "^1.19.0",
+        "passport": "^0.7.0",
+        "passport-local": "^1.0.0",
+        "pug": "^3.0.3"
+    },
+    "scripts": {
+        "start": "node src/app.js",
+        "dev": "nodemon src/app.js",
+        "test": "vitest run",
+        "test:watch": "vitest",
+        "test:coverage": "vitest run --coverage"
+    }
+}

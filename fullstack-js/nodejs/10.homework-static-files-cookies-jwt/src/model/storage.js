@@ -1,7 +1,7 @@
 export default class Storage {
     #map;
 
-    constructor(map) {
+    constructor(map = new Map()) {
         this.#map = map;
     }
 
