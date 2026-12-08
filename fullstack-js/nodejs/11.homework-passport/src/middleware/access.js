@@ -1,4 +1,4 @@
-// Article access checks are also demonstration-only.
+// Article access checks are demonstration-only.
 // The middleware checks the provided Authorization header and role value
 // but does not decode or verify actual Basic Authentication credentials.
 // This implementation is not suitable for production use.

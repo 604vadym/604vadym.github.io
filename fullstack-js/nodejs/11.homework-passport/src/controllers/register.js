@@ -25,7 +25,7 @@ function postRegisterHandler(req, res, next) {
         return next(error);
     }
 
-    const existingUser = credentials.getByEmail(normalizedEmail);
+    credentials.add({ email: normalizedEmail, password });
 
     if (existingUser) {
         const error = new Error("User with this email already exists");

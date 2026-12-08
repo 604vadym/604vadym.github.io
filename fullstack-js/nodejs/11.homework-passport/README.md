@@ -21,6 +21,7 @@ Several aspects are intentionally simplified to keep the implementation within t
 In particular:
 
 - **In-memory credential storage** – User credentials are stored in an in-memory `Map`. All registered accounts are lost when the server restarts.
+- **Authentication-state redirects** – Login, registration, and logout pages do not implement automatic redirects based on the user's authentication state. This affects UI navigation only; protected routes retain their authentication checks.
 - **Plain-text passwords** – Passwords are stored without hashing for demonstration purposes. This is not suitable for real applications.
 - **Minimal input validation** – Registration and login perform basic checks for required fields and minimum password length. Full email validation and password-strength requirements are not implemented.
 - **Hardcoded session secret** – A fixed session secret is used for demonstration purposes instead of environment-based configuration.

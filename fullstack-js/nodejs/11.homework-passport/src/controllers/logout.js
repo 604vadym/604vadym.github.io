@@ -1,4 +1,4 @@
-import { getTheme, isAuthenticated } from "../utils/helpers.js";
+import { getTheme } from "../utils/helpers.js";
 
 function getLogoutHandler(req, res, next) {
     const currentTheme = getTheme(req);
@@ -7,8 +7,6 @@ function getLogoutHandler(req, res, next) {
         if (err) {
             return next(err);
         }
-
-        const isAuth = isAuthenticated(req);
 
         res.status(200).send(`
             <!DOCTYPE html>
@@ -37,17 +35,8 @@ function getLogoutHandler(req, res, next) {
                                 <a href="/articles" class="nav-link">📚 All Articles</a>
                                 <a href="/users" class="nav-link">👥 Users</a>
                                 <a href="/theme" class="nav-link">🎨 Change Theme</a>
-                                ${
-                                    isAuth
-                                        ? `
-                                            <a href="/protected" class="nav-link">🔒 Protected Route</a>
-                                            <a href="/logout" class="nav-link">🚪 Logout</a>
-                                          `
-                                        : `
-                                            <a href="/login" class="nav-link">🔑 Login</a>
-                                            <a href="/register" class="nav-link">📝 Register</a>
-                                          `
-                                }
+                                <a href="/login" class="nav-link">🔑 Login</a>
+                                <a href="/register" class="nav-link">📝 Register</a>
                                 <a href="/" class="nav-link">🏠 Home</a>
                             </div>
                         </div>

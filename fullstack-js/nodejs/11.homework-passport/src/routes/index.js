@@ -17,6 +17,10 @@ router.use("/api/users", usersAPIRouter);
 router.use("/articles", articlesRouter);
 router.use("/api/articles", articlesAPIRouter);
 router.use("/theme", themeRouter);
+// Authentication-state redirects are intentionally omitted.
+// Login, registration and logout pages may remain accessible in the UI
+// regardless of the current authentication state.
+// Protected routes retain their authentication checks.
 router.use("/register", registerRouter);
 router.use("/login", loginRouter);
 router.use("/logout", logoutRouter);

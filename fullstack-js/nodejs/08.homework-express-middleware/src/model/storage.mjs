@@ -2,14 +2,10 @@ export default class Storage {
     #map;
 
     constructor(map = new Map()) {
+        if (!(map instanceof Map)) {
+            throw new TypeError("Expected an instance of Map");
+        }
         this.#map = map;
-    }
-
-    #getClone(id) {
-        return {
-            id,
-            ...structuredClone(this.#map.get(id)),
-        };
     }
 
     get() {
@@ -45,5 +41,12 @@ export default class Storage {
 
     isExists(id) {
         return this.#map.has(id);
+    }
+
+    #getClone(id) {
+        return {
+            id,
+            ...structuredClone(this.#map.get(id)),
+        };
     }
 }

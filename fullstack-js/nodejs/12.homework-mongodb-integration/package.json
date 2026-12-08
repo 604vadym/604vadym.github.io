@@ -1,0 +1,25 @@
+{
+    "name": "12.homework-mongodb-integration",
+    "version": "1.0.0",
+    "type": "module",
+    "main": "src/app.js",
+    "license": "MIT",
+    "devDependencies": {
+        "nodemon": "^3.1.9"
+    },
+    "dependencies": {
+        "cookie-parser": "^1.4.7",
+        "dotenv": "^18.0.10",
+        "ejs": "^3.1.10",
+        "express": "^5.1.0",
+        "express-session": "^1.19.0",
+        "mongodb": "^7.10.0",
+        "passport": "^0.7.0",
+        "passport-local": "^1.0.0",
+        "pug": "^3.0.3"
+    },
+    "scripts": {
+        "start": "node src/app.js",
+        "dev": "nodemon src/app.js"
+    }
+}
