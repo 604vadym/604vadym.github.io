@@ -1,0 +1,100 @@
+import users from "../model/users.js";
+
+async function getUsersHandler(req, res) {
+    const acceptHeader = req.headers.accept || "";
+    const usersRes = await users.getMany();
+
+    if (acceptHeader.includes("text/html")) {
+        res.render("pug/users", {
+            users: usersRes,
+        });
+    } else {
+        res.status(200).json(usersRes);
+    }
+}
+
+async function postUserHandler(req, res) {
+    res.status(201).json(
+        Array.isArray(req.body)
+            ? await users.postMany(req.body)
+            : await users.postOne(req.body),
+    );
+}
+
+async function getUserByIdHandler(req, res, next) {
+    const acceptHeader = req.headers.accept || "";
+    const user = await users.getOne(req.params.userId);
+
+    if (!user) {
+        const error = new Error("User not found");
+        error.status = 404;
+        return next(error);
+    }
+
+    if (acceptHeader.includes("text/html")) {
+        res.render("pug/user-detail", {
+            user,
+        });
+    } else {
+        res.status(200).json(user);
+    }
+}
+
+async function putUserByIdHandler(req, res, next) {
+    const user = await users.putOne(req.params.userId, req.body);
+
+    if (!user) {
+        const error = new Error("User not found");
+        error.status = 404;
+        return next(error);
+    }
+
+    res.status(200).json(user);
+}
+
+async function patchUserByIdHandler(req, res, next) {
+    const user = await users.patchOne(req.params.userId, req.body);
+
+    if (!user) {
+        const error = new Error("User not found");
+        error.status = 404;
+        return next(error);
+    }
+
+    res.status(200).json(user);
+}
+
+async function patchUsersByPropertyHandler(req, res, next) {}
+
+function deleteUserByIdHandler(req, res) {
+    users.delete(req.params.userId);
+    res.status(204).send();
+}
+
+async function getUsersHandlerAPI(req, res) {
+    res.status(200).json(await users.getMany());
+}
+
+async function getUserByIdHandlerAPI(req, res, next) {
+    const user = await users.getOne(req.params.userId);
+
+    if (!user) {
+        const error = new Error("User not found");
+        error.status = 404;
+        return next(error);
+    }
+
+    res.status(200).json(user);
+}
+
+export {
+    getUsersHandler,
+    postUserHandler,
+    getUserByIdHandler,
+    putUserByIdHandler,
+    patchUserByIdHandler,
+    patchUsersByPropertyHandler,
+    deleteUserByIdHandler,
+    getUsersHandlerAPI,
+    getUserByIdHandlerAPI,
+};

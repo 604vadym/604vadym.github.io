@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Article: <%= article.title %> - Express Server</title>
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="stylesheet" href="/css/styles.css" />
+  </head>
+
+  <body class="<%= theme %>">
+    <div class="container">
+      <div class="navigation">
+        <a href="/articles" class="nav-link back-link">← Back to Articles</a>
+      </div>
+
+      <div class="detail-page">
+        <h1 class="detail-title">📖 Article Details</h1>
+
+        <div class="detail-info">
+          <div class="detail-label">Article Title:</div>
+          <div class="detail-value"><%= article.title %></div>
+
+          <div class="detail-label">ID:</div>
+          <div class="detail-value"><%= article._id %></div>
+        </div>
+
+        <div class="navigation">
+          <a href="/articles" class="nav-link">📚 All Articles</a>
+          <a href="/users" class="nav-link">👥 View Users</a>
+          <% if (isAuth) { %>
+            <a href="/protected" class="nav-link">🔒 Protected Route</a>
+            <a href="/logout" class="nav-link">🚪 Logout</a>
+          <% } else { %>
+            <a href="/login" class="nav-link">🔑 Login</a>
+            <a href="/register" class="nav-link">📝 Register</a>
+          <% } %>
+          <a href="/" class="nav-link">🏠 Home</a>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

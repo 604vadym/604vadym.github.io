@@ -1,0 +1,122 @@
+import { ObjectId } from "mongodb";
+import { connectDB } from "../db.js";
+
+export default class Storage {
+    #dbCollection;
+
+    constructor(dbCollection) {
+        if (typeof dbCollection !== "string" || !dbCollection.trim()) {
+            throw new Error("Collection name must be a non-empty string");
+        }
+        this.#dbCollection = dbCollection.trim();
+    }
+
+    async getOne(id) {
+        if (!ObjectId.isValid(id)) {
+            return null;
+        }
+
+        const collection = await this.#getCollection();
+        return collection.findOne({ _id: new ObjectId(id) });
+    }
+
+    async getMany() {
+        const collection = await this.#getCollection();
+        return collection.find({}).toArray();
+    }
+
+    async postOne(item) {
+        if (!item || typeof item !== "object" || Array.isArray(item)) {
+            throw new TypeError("Item must be an object");
+        }
+
+        const cleanData = this.#removeId(item);
+
+        const collection = await this.#getCollection();
+        const result = await collection.insertOne(cleanData);
+
+        return { _id: result.insertedId, ...cleanData };
+    }
+
+    async postMany(items) {
+        if (!Array.isArray(items)) {
+            throw new TypeError("Items must be an array");
+        }
+
+        if (items.length === 0) {
+            throw new Error("Items array must not be empty");
+        }
+
+        const cleanData = items.map((item) => this.#removeId(item));
+
+        const collection = await this.#getCollection();
+        const result = await collection.insertMany(cleanData);
+
+        return cleanData.map((item, i) => ({
+            _id: result.insertedIds[i],
+            ...item,
+        }));
+    }
+
+    async putOne(id, item) {
+        if (!ObjectId.isValid(id)) {
+            return null;
+        }
+
+        if (!item || typeof item !== "object" || Array.isArray(item)) {
+            throw new TypeError("Item must be an object");
+        }
+
+        const cleanData = this.#removeId(item);
+
+        const collection = await this.#getCollection();
+        const result = await collection.replaceOne(
+            {
+                _id: new ObjectId(id),
+            },
+            cleanData,
+        );
+
+        return result.matchedCount > 0 ? { _id: id, ...cleanData } : null;
+    }
+
+    async patchOne(id, item) {
+        if (!ObjectId.isValid(id)) {
+            return null;
+        }
+
+        if (!item || typeof item !== "object" || Array.isArray(item)) {
+            throw new TypeError("Item must be an object");
+        }
+
+        const cleanData = this.#removeId(item);
+
+        const collection = await this.#getCollection();
+        const result = await collection.updateOne(
+            {
+                _id: new ObjectId(id),
+            },
+            { $set: cleanData },
+        );
+
+        return result.matchedCount > 0 ? { _id: id, ...cleanData } : null;
+    }
+
+    // delete(id) {
+    //     return this.#map.delete(id);
+    // }
+
+    // async #isExists(id) {
+    // return Boolean(await this.getOne(id));
+    // }
+
+    async #getCollection() {
+        const db = await connectDB();
+        return db.collection(this.#dbCollection);
+    }
+
+    #removeId(item) {
+        const { id: _, ...cleanData } = item;
+        return cleanData;
+    }
+}

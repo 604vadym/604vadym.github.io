@@ -1,0 +1,34 @@
+doctype html
+html(lang="en")
+  head
+    meta(charset="UTF-8")
+    meta(name="viewport", content="width=device-width, initial-scale=1.0")
+    title= `User: ${user.name} - Express Server`
+    link(rel="icon" href="/favicon.ico")
+    link(rel="stylesheet", href="/css/styles.css")
+  body(class=theme)
+    .container
+      .navigation
+        a.nav-link.back-link(href="/users") ← Back to Users
+      
+      .detail-page
+        h1.detail-title 👤 User Details
+        
+        .detail-info
+          .detail-label Username:
+          .detail-value= user.name
+          
+          .detail-label ID:
+          .detail-value= user._id
+        
+        .navigation
+          a.nav-link(href="/users") 👥 All Users
+          a.nav-link(href="/articles") 📚 View Articles
+          a.nav-link(href="/theme") 🎨 Change Theme
+          if isAuth
+            a.nav-link(href="/protected") 🔒 Protected Route
+            a.nav-link(href="/logout") 🚪 Logout
+          else
+            a.nav-link(href="/login") 🔑 Login
+            a.nav-link(href="/register") 📝 Register
+          a.nav-link(href="/") 🏠 Home

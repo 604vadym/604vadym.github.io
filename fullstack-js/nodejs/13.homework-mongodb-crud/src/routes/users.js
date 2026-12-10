@@ -1,0 +1,48 @@
+import express from "express";
+import {
+    getUsersHandler,
+    postUserHandler,
+    getUserByIdHandler,
+    putUserByIdHandler,
+    patchUserByIdHandler,
+    patchUsersByPropertyHandler,
+    deleteUserByIdHandler,
+} from "../controllers/users.js";
+import { demoAuth, strictAuth } from "../middleware/auth.js";
+import {
+    validateUserData,
+    validateUserDataPatch,
+} from "../middleware/validate.js";
+
+const router = express.Router();
+
+router
+    .route("/")
+    .get(getUsersHandler)
+    .post(demoAuth, strictAuth, validateUserData, postUserHandler)
+    .patch(
+        demoAuth,
+        strictAuth,
+        validateUserDataPatch,
+        patchUsersByPropertyHandler,
+    );
+
+router
+    .route("/:userId")
+    .get(getUserByIdHandler)
+    .put(demoAuth, strictAuth, validateUserData, putUserByIdHandler)
+    .patch(demoAuth, strictAuth, validateUserDataPatch, patchUserByIdHandler)
+    .delete(demoAuth, strictAuth, deleteUserByIdHandler);
+
+router.route("/strict").post(
+    demoAuth,
+    (req, res, next) => {
+        req.headers["x-require-auth"] = "true";
+        next();
+    },
+    strictAuth,
+    validateUserData,
+    postUserHandler,
+);
+
+export default router;
