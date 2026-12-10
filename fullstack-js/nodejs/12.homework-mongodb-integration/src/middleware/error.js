@@ -1,9 +1,32 @@
-import { getTheme, isAuthenticated } from "../utils/helpers.js";
+import { getTheme, isAuthenticated, escapeHTML } from "../utils/helpers.js";
+
+function printError(statusCode, message, err) {
+    console.error(
+        `[Error ${statusCode}]: ${message} ${new Date().toISOString()}`,
+    );
+
+    if (statusCode >= 500 && err) {
+        console.error(err.stack);
+    }
+}
 
 function notFoundHandler(req, res, next) {
     const error = new Error("Page not found");
     error.status = 404;
     next(error);
+}
+
+function errorHandlerAPI(err, req, res, next) {
+    if (req.originalUrl.startsWith("/api/")) {
+        const statusCode = err.status || 500;
+        const message = err.message || "Internal Server Error";
+
+        printError(statusCode, message, err);
+
+        return res.status(statusCode).json({ error: message });
+    }
+
+    next(err);
 }
 
 function errorHandler(err, req, res, next) {
@@ -12,16 +35,8 @@ function errorHandler(err, req, res, next) {
     const statusCode = err.status || 500;
     const message = err.message || "Internal Server Error";
 
-    console.error(
-        `[Error ${statusCode}]: ${message} ${new Date().toISOString()}`,
-    );
+    printError(statusCode, message, err);
 
-    if (statusCode >= 500) {
-        console.error(err.stack);
-    }
-
-    // Error messages are displayed to the client as received, without filtering or HTML escaping.
-    // This is intentional for simplicity in this educational project and is not suitable for production use.
     res.status(statusCode).send(`
         <!DOCTYPE html>
         <html lang="en">
@@ -40,7 +55,7 @@ function errorHandler(err, req, res, next) {
                     </div>
                     <div class="card-body">
                         <div class="empty-state">
-                            <h3>${message}</h3>
+                            <h3>${escapeHTML(message)}</h3>
                             <p>Try returning to the home page or navigating to another section.</p>
                         </div>
                         <div class="navigation">
@@ -67,4 +82,4 @@ function errorHandler(err, req, res, next) {
     `);
 }
 
-export { notFoundHandler, errorHandler };
+export { notFoundHandler, errorHandlerAPI, errorHandler };

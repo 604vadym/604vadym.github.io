@@ -4,6 +4,9 @@
     "type": "module",
     "main": "src/app.js",
     "license": "MIT",
+    "engines": {
+        "node": ">=20.19.0"
+    },
     "devDependencies": {
         "nodemon": "^3.1.9"
     },

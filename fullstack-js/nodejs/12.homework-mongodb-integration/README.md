@@ -214,6 +214,10 @@ Errors occurring during asynchronous database operations are forwarded to the gl
 
 ## Installation and Usage
 
+**Requirements:**
+
+- **Node.js** – v20.19.0 or later.
+
 1. Clone the repository:
 
     ```bash

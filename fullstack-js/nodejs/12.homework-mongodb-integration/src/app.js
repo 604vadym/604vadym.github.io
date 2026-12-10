@@ -6,7 +6,11 @@ import path from "path";
 import cookieParser from "cookie-parser";
 import ejs from "ejs";
 import router from "./routes/index.js";
-import { notFoundHandler, errorHandler } from "./middleware/error.js";
+import {
+    notFoundHandler,
+    errorHandlerAPI,
+    errorHandler,
+} from "./middleware/error.js";
 import { logRequests } from "./middleware/log.js";
 import { locals } from "./middleware/locals.js";
 import credentials from "./model/credentials.js";
@@ -74,6 +78,7 @@ app.use(locals);
 app.use(logRequests);
 app.use(router);
 app.use(notFoundHandler);
+app.use(errorHandlerAPI);
 app.use(errorHandler);
 
 connectDB()
