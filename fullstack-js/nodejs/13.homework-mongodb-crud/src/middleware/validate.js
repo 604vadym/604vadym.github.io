@@ -381,6 +381,67 @@ function validateArticleQuery(req, res, next) {
     next();
 }
 
+function processProjection(req, allowedFields) {
+    const fields =
+        typeof req.query.fields === "string" && req.query.fields.split(",");
+
+    const isValid =
+        Array.isArray(fields) &&
+        fields.length > 0 &&
+        fields.every((field) => allowedFields.includes(field)) &&
+        new Set(fields).size === fields.length;
+
+    if (!isValid) {
+        const error = new Error("Bad Request");
+        error.status = 400;
+        return error;
+    }
+
+    req.projection = {};
+
+    if (!fields.includes("id")) {
+        req.projection._id = 0;
+    } else if (fields.length === 1) {
+        req.projection._id = 1;
+        return;
+    }
+
+    for (const field of fields) {
+        if (field === "id") continue;
+        req.projection[field] = 1;
+    }
+}
+
+function validateUsersProjection(req, res, next) {
+    if (req.query.fields === undefined) {
+        req.projection = null;
+        return next();
+    }
+
+    const error = processProjection(req, ["name", "age", "id"]);
+
+    if (error) {
+        return next(error);
+    }
+
+    next();
+}
+
+function validateArticleProjection(req, res, next) {
+    if (req.query.fields === undefined) {
+        req.projection = null;
+        return next();
+    }
+
+    const error = processProjection(req, ["title", "author", "id"]);
+
+    if (error) {
+        return next(error);
+    }
+
+    next();
+}
+
 export {
     validateUserData,
     validateArticleData,
@@ -388,4 +449,6 @@ export {
     validateArticleDataPatch,
     validateUserQuery,
     validateArticleQuery,
+    validateUsersProjection,
+    validateArticleProjection,
 };

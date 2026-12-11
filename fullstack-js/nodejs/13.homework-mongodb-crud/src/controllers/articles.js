@@ -2,7 +2,7 @@ import articles from "../model/articles.js";
 
 async function getArticlesHandler(req, res) {
     const acceptHeader = req.headers.accept || "";
-    const articlesRes = await articles.getMany();
+    const articlesRes = await articles.getAll(req.projection);
 
     if (acceptHeader.includes("text/html")) {
         res.render("ejs/articles.ejs", {
@@ -11,14 +11,6 @@ async function getArticlesHandler(req, res) {
     } else {
         res.status(200).json(articlesRes);
     }
-}
-
-async function postArticleHandler(req, res) {
-    res.status(201).json(
-        Array.isArray(req.body)
-            ? await articles.postMany(req.body)
-            : await articles.postOne(req.body),
-    );
 }
 
 async function getArticleByIdHandler(req, res, next) {
@@ -38,6 +30,14 @@ async function getArticleByIdHandler(req, res, next) {
     } else {
         res.status(200).json(article);
     }
+}
+
+async function postArticleHandler(req, res) {
+    res.status(201).json(
+        Array.isArray(req.body)
+            ? await articles.postMany(req.body)
+            : await articles.postOne(req.body),
+    );
 }
 
 async function putArticleByIdHandler(req, res, next) {
@@ -95,7 +95,7 @@ async function deleteArticlesByPropertyHandler(req, res, next) {
 }
 
 async function getArticlesHandlerAPI(req, res) {
-    res.status(200).json(await articles.getMany());
+    res.status(200).json(await articles.getAll(req.projection));
 }
 
 async function getArticleByIdHandlerAPI(req, res, next) {
@@ -112,8 +112,8 @@ async function getArticleByIdHandlerAPI(req, res, next) {
 
 export {
     getArticlesHandler,
-    postArticleHandler,
     getArticleByIdHandler,
+    postArticleHandler,
     putArticleByIdHandler,
     patchArticleByIdHandler,
     patchArticlesByPropertyHandler,

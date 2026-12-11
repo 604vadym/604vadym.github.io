@@ -20,9 +20,16 @@ export default class Storage {
         return collection.findOne({ _id: new ObjectId(id) });
     }
 
-    async getMany() {
+    async getAll(projection) {
+        if (
+            projection &&
+            (typeof projection !== "object" || Array.isArray(projection))
+        ) {
+            throw new TypeError("Projection must be an object");
+        }
+
         const collection = await this.#getCollection();
-        return collection.find({}).toArray();
+        return collection.find({}, projection ? { projection } : {}).toArray();
     }
 
     async postOne(item) {

@@ -14,13 +14,14 @@ import {
     validateUserData,
     validateUserDataPatch,
     validateUserQuery,
+    validateUsersProjection,
 } from "../middleware/validate.js";
 
 const router = express.Router();
 
 router
     .route("/")
-    .get(getUsersHandler)
+    .get(validateUsersProjection, getUsersHandler)
     .post(demoAuth, strictAuth, validateUserData, postUserHandler)
     .patch(
         demoAuth,

@@ -1,8 +1,8 @@
 import express from "express";
 import {
     getArticlesHandler,
-    postArticleHandler,
     getArticleByIdHandler,
+    postArticleHandler,
     putArticleByIdHandler,
     patchArticleByIdHandler,
     patchArticlesByPropertyHandler,
@@ -14,6 +14,7 @@ import {
     validateArticleData,
     validateArticleDataPatch,
     validateArticleQuery,
+    validateArticleProjection,
 } from "../middleware/validate.js";
 import { demoArticleAccess } from "../middleware/access.js";
 
@@ -21,7 +22,7 @@ const router = express.Router();
 
 router
     .route("/")
-    .get(getArticlesHandler)
+    .get(validateArticleProjection, getArticlesHandler)
     .post(demoAuth, demoArticleAccess, validateArticleData, postArticleHandler)
     .patch(
         demoAuth,
