@@ -12,6 +12,7 @@ import { demoAuth } from "../middleware/auth.js";
 import {
     validateArticleData,
     validateArticleDataPatch,
+    validateArticleQuery,
 } from "../middleware/validate.js";
 import { demoArticleAccess } from "../middleware/access.js";
 
@@ -25,6 +26,7 @@ router
         demoAuth,
         demoArticleAccess,
         validateArticleDataPatch,
+        validateArticleQuery,
         patchArticlesByPropertyHandler,
     );
 

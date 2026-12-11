@@ -64,7 +64,11 @@ async function patchArticleByIdHandler(req, res, next) {
     res.status(200).json(article);
 }
 
-async function patchArticlesByPropertyHandler(req, res, next) {}
+async function patchArticlesByPropertyHandler(req, res, next) {
+    const result = await articles.patchMany(req.filter, req.body);
+
+    res.status(200).json(result);
+}
 
 function deleteArticleByIdHandler(req, res) {
     articles.delete(req.params.articleId);

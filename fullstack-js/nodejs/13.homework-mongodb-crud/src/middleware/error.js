@@ -19,7 +19,10 @@ function notFoundHandler(req, res, next) {
 function errorHandlerAPI(err, req, res, next) {
     if (req.originalUrl.startsWith("/api/")) {
         const statusCode = err.status || 500;
-        const message = err.message || "Internal Server Error";
+        const message =
+            statusCode >= 500
+                ? "Internal Server Error"
+                : err.message || "Request Error";
 
         printError(statusCode, message, err);
 
@@ -33,7 +36,10 @@ function errorHandler(err, req, res, next) {
     const currentTheme = getTheme(req);
     const isAuth = isAuthenticated(req);
     const statusCode = err.status || 500;
-    const message = err.message || "Internal Server Error";
+    const message =
+        statusCode >= 500
+            ? "Internal Server Error"
+            : err.message || "Request Error";
 
     printError(statusCode, message, err);
 

@@ -102,6 +102,26 @@ export default class Storage {
         return result.matchedCount > 0 ? { _id: id, ...cleanData } : null;
     }
 
+    async patchMany(filter, item) {
+        if (!filter || typeof filter !== "object" || Array.isArray(filter)) {
+            throw new TypeError("Filter must be an object");
+        }
+
+        if (!item || typeof item !== "object" || Array.isArray(item)) {
+            throw new TypeError("Item must be an object");
+        }
+
+        const cleanData = this.#removeId(item);
+
+        const collection = await this.#getCollection();
+        const result = await collection.updateMany(filter, { $set: cleanData });
+
+        return {
+            matchedCount: result.matchedCount,
+            modifiedCount: result.modifiedCount,
+        };
+    }
+
     // delete(id) {
     //     return this.#map.delete(id);
     // }

@@ -64,7 +64,11 @@ async function patchUserByIdHandler(req, res, next) {
     res.status(200).json(user);
 }
 
-async function patchUsersByPropertyHandler(req, res, next) {}
+async function patchUsersByPropertyHandler(req, res, next) {
+    const result = await users.patchMany(req.filter, req.body);
+
+    res.status(200).json(result);
+}
 
 function deleteUserByIdHandler(req, res) {
     users.delete(req.params.userId);

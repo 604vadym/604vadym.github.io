@@ -12,6 +12,7 @@ import { demoAuth, strictAuth } from "../middleware/auth.js";
 import {
     validateUserData,
     validateUserDataPatch,
+    validateUserQuery,
 } from "../middleware/validate.js";
 
 const router = express.Router();
@@ -24,6 +25,7 @@ router
         demoAuth,
         strictAuth,
         validateUserDataPatch,
+        validateUserQuery,
         patchUsersByPropertyHandler,
     );
 

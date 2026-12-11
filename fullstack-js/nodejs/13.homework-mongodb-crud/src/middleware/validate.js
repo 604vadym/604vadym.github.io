@@ -44,13 +44,13 @@ function validateUserData(req, res, next) {
         return next(error);
     }
 
+    console.log("User data validation passed");
+
     if (isBodyArray) {
         req.body.forEach(normalizeUserData);
     } else {
         normalizeUserData(req.body);
     }
-
-    console.log("User data validation passed");
 
     next();
 }
@@ -110,13 +110,13 @@ function validateUserDataPatch(req, res, next) {
         return next(error);
     }
 
+    console.log("User data validation passed");
+
     if (isBodyArray) {
         req.body.forEach(normalizeUserDataPatch);
     } else {
         normalizeUserDataPatch(req.body);
     }
-
-    console.log("User data validation passed");
 
     next();
 }
@@ -173,13 +173,13 @@ function validateArticleData(req, res, next) {
         return next(error);
     }
 
+    console.log("Article data validation passed");
+
     if (isBodyArray) {
         req.body.forEach(normalizeArticleData);
     } else {
         normalizeArticleData(req.body);
     }
-
-    console.log("Article data validation passed");
 
     next();
 }
@@ -243,13 +243,140 @@ function validateArticleDataPatch(req, res, next) {
         return next(error);
     }
 
+    console.log("Article data validation passed");
+
     if (isBodyArray) {
         req.body.forEach(normalizeArticleDataPatch);
     } else {
         normalizeArticleDataPatch(req.body);
     }
 
-    console.log("Article data validation passed");
+    next();
+}
+
+function validateUserQuery(req, res, next) {
+    const { name, age } = req.query;
+
+    const allowedKeys = ["name", "age"];
+    const queryKeys = Object.keys(req.query);
+
+    if (
+        queryKeys.length === 0 ||
+        queryKeys.some((key) => !allowedKeys.includes(key))
+    ) {
+        const error = new Error("Bad Request");
+        error.status = 400;
+        return next(error);
+    }
+
+    if (
+        (name !== undefined && typeof name !== "string") ||
+        (age !== undefined && typeof age !== "string")
+    ) {
+        const error = new Error("Bad Request");
+        error.status = 400;
+        return next(error);
+    }
+
+    if (
+        (name !== undefined && name.trim().length === 0) ||
+        (age !== undefined && age.trim().length === 0)
+    ) {
+        const error = new Error("Bad Request");
+        error.status = 400;
+        return next(error);
+    }
+
+    if (
+        age !== undefined &&
+        (!Number.isFinite(Number(age)) || !Number.isInteger(Number(age)))
+    ) {
+        const error = new Error("Bad Request");
+        error.status = 400;
+        return next(error);
+    }
+
+    if (
+        (name !== undefined && name.trim().length > 100) ||
+        (age !== undefined && (Number(age) < 0 || Number(age) > 120))
+    ) {
+        const error = new Error(
+            "Invalid request: name must not exceed 100 characters and age must be between 0 and 120",
+        );
+        error.status = 400;
+        return next(error);
+    }
+
+    console.log("User query validation passed");
+
+    req.filter = {};
+
+    if (name !== undefined) {
+        req.filter.name = name.trim();
+    }
+
+    if (age !== undefined) {
+        req.filter.age = Number(age);
+    }
+
+    next();
+}
+
+function validateArticleQuery(req, res, next) {
+    const { title, author } = req.query;
+
+    const allowedKeys = ["title", "author"];
+    const queryKeys = Object.keys(req.query);
+
+    if (
+        queryKeys.length === 0 ||
+        queryKeys.some((key) => !allowedKeys.includes(key))
+    ) {
+        const error = new Error("Bad Request");
+        error.status = 400;
+        return next(error);
+    }
+
+    if (
+        (title !== undefined && typeof title !== "string") ||
+        (author !== undefined && typeof author !== "string")
+    ) {
+        const error = new Error("Bad Request");
+        error.status = 400;
+        return next(error);
+    }
+
+    if (
+        (title !== undefined && title.trim().length === 0) ||
+        (author !== undefined && author.trim().length === 0)
+    ) {
+        const error = new Error("Bad Request");
+        error.status = 400;
+        return next(error);
+    }
+
+    if (
+        (title !== undefined && title.trim().length > 200) ||
+        (author !== undefined && author.trim().length > 100)
+    ) {
+        const error = new Error(
+            "Invalid request: title must not exceed 200 characters and author must not exceed 100 characters",
+        );
+        error.status = 400;
+        return next(error);
+    }
+
+    console.log("Article query validation passed");
+
+    req.filter = {};
+
+    if (title !== undefined) {
+        req.filter.title = title.trim();
+    }
+
+    if (author !== undefined) {
+        req.filter.author = author.trim();
+    }
 
     next();
 }
@@ -259,4 +386,6 @@ export {
     validateArticleData,
     validateUserDataPatch,
     validateArticleDataPatch,
+    validateUserQuery,
+    validateArticleQuery,
 };
