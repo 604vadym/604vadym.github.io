@@ -174,7 +174,7 @@ export default class Storage {
     }
 
     #removeId(item) {
-        const { id: _, ...cleanData } = item;
+        const { id: _, _id: __, ...cleanData } = item;
         return cleanData;
     }
 }

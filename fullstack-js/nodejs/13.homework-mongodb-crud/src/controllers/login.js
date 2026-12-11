@@ -9,7 +9,8 @@ import { getTheme, isAuthenticated } from "../utils/helpers.js";
 function postLoginHandler(req, res, next) {
     const currentTheme = getTheme(req);
     const { email, password } = req.body;
-    const normalizedEmail = email?.trim().toLowerCase();
+    const normalizedEmail =
+        typeof email === "string" ? email.trim().toLowerCase() : email;
 
     if (!isValidEmail(normalizedEmail)) {
         const error = new Error("Invalid email address");
@@ -108,21 +109,21 @@ function getLoginHandler(req, res) {
                             <div style="margin-bottom: 15px;">
                                 <label class="detail-label" for="email">Email:</label>
                                 <input 
-                                    type="email" 
-                                    id="email" 
-                                    name="email" 
-                                    required 
+                                    type="email"
+                                    id="email"
+                                    name="email"
+                                    required
                                     style="width: 100%; padding: 10px; border-radius: 8px; border: 2px solid #e2d4bc; font-family: inherit; font-size: 1em;"
                                 >
                             </div>
                             <div style="margin-bottom: 20px;">
-                                <label class="detail-label" for="password">Password (min. 7 characters):</label>
+                                <label class="detail-label" for="password">Password (max. 128 characters):</label>
                                 <input 
-                                    type="password" 
-                                    id="password" 
-                                    name="password" 
-                                    minlength="7" 
-                                    required 
+                                    type="password"
+                                    id="password"
+                                    name="password"
+                                    maxlength="128"
+                                    required
                                     style="width: 100%; padding: 10px; border-radius: 8px; border: 2px solid #e2d4bc; font-family: inherit; font-size: 1em;"
                                 >
                             </div>

@@ -6,7 +6,16 @@ const MAX_ARTICLE_TITLE_LENGTH = 200;
 const MAX_ARTICLE_AUTHOR_LENGTH = 100;
 
 function assertUserBody(user) {
-    const { name, age } = user ?? {};
+    if (!user || typeof user !== "object" || Array.isArray(user)) {
+        return false;
+    }
+
+    const allowedKeys = ["name", "age"];
+    if (Object.keys(user).some((key) => !allowedKeys.includes(key))) {
+        return false;
+    }
+
+    const { name, age } = user;
 
     if (name === undefined || age === undefined) return false;
 
@@ -67,7 +76,16 @@ function validateUserData(req, res, next) {
 }
 
 function assertUserBodyPatch(user) {
-    const { name, age } = user ?? {};
+    if (!user || typeof user !== "object" || Array.isArray(user)) {
+        return false;
+    }
+
+    const allowedKeys = ["name", "age"];
+    if (Object.keys(user).some((key) => !allowedKeys.includes(key))) {
+        return false;
+    }
+
+    const { name, age } = user;
 
     if (name === undefined && age === undefined) return false;
 
@@ -98,11 +116,7 @@ function normalizeUserDataPatch(user) {
 }
 
 function validateUserDataPatch(req, res, next) {
-    const isBodyArray = Array.isArray(req.body);
-
-    const isValidBody = !isBodyArray && assertUserBodyPatch(req.body);
-
-    if (!isValidBody) {
+    if (!assertUserBodyPatch(req.body)) {
         const error = new Error("Invalid request");
         error.status = 400;
         return next(error);
@@ -126,7 +140,17 @@ function validateUserDataPatch(req, res, next) {
 }
 
 function assertArticleBody(article) {
-    const { title, author } = article ?? {};
+    if (!article || typeof article !== "object" || Array.isArray(article)) {
+        return false;
+    }
+
+    const allowedKeys = ["title", "author"];
+
+    if (Object.keys(article).some((key) => !allowedKeys.includes(key))) {
+        return false;
+    }
+
+    const { title, author } = article;
 
     if (title === undefined || author === undefined) return false;
 
@@ -189,7 +213,16 @@ function validateArticleData(req, res, next) {
 }
 
 function assertArticleBodyPatch(article) {
-    const { title, author } = article ?? {};
+    if (!article || typeof article !== "object" || Array.isArray(article)) {
+        return false;
+    }
+
+    const allowedKeys = ["title", "author"];
+    if (Object.keys(article).some((key) => !allowedKeys.includes(key))) {
+        return false;
+    }
+
+    const { title, author } = article;
 
     if (title === undefined && author === undefined) return false;
 
@@ -227,11 +260,7 @@ function normalizeArticleDataPatch(article) {
 }
 
 function validateArticleDataPatch(req, res, next) {
-    const isBodyArray = Array.isArray(req.body);
-
-    const isValidBody = !isBodyArray && assertArticleBodyPatch(req.body);
-
-    if (!isValidBody) {
+    if (!assertArticleBodyPatch(req.body)) {
         const error = new Error("Invalid request");
         error.status = 400;
         return next(error);
