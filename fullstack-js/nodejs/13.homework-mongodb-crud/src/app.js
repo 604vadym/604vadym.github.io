@@ -13,10 +13,13 @@ import {
 } from "./middleware/error.js";
 import { logRequests } from "./middleware/log.js";
 import { locals } from "./middleware/locals.js";
-import credentials from "./model/credentials.js";
 import { connectDB } from "./db.js";
 import { client } from "./db.js";
-import { verifyPassword } from "./utils/password.js";
+import {
+    verifyCredentials,
+    serializeUser,
+    deserializeUser,
+} from "./security/passport.js";
 
 const PORT = 3000;
 const sessionOptions = {
@@ -46,55 +49,9 @@ app.use(session(sessionOptions));
 app.use(passport.initialize());
 app.use(passport.session());
 
-passport.use(
-    new LocalStrategy(
-        { usernameField: "email" },
-        async (email, password, done) => {
-            try {
-                const normalizedEmail = email.trim().toLowerCase();
-                const user = await credentials.getOneByProperty(
-                    "email",
-                    normalizedEmail,
-                );
-
-                if (
-                    !user ||
-                    !(await verifyPassword(
-                        password,
-                        user.salt,
-                        user.passwordHash,
-                    ))
-                ) {
-                    return done(null, false, {
-                        message: "Invalid login credentials",
-                    });
-                }
-
-                done(null, { id: user._id, email: user.email });
-            } catch (err) {
-                done(err);
-            }
-        },
-    ),
-);
-
-passport.serializeUser((user, done) => {
-    done(null, user.id);
-});
-
-passport.deserializeUser(async (id, done) => {
-    try {
-        const user = await credentials.getOneById(id);
-
-        if (user) {
-            done(null, { id: user._id, email: user.email });
-        } else {
-            done(null, false);
-        }
-    } catch (err) {
-        done(err);
-    }
-});
+passport.use(new LocalStrategy({ usernameField: "email" }, verifyCredentials));
+passport.serializeUser(serializeUser);
+passport.deserializeUser(deserializeUser);
 
 app.use(locals);
 app.use(logRequests);

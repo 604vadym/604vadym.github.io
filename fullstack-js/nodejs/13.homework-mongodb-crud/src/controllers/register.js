@@ -1,5 +1,5 @@
 import { getTheme, isAuthenticated } from "../utils/helpers.js";
-import { hashPassword } from "../utils/password.js";
+import { hashPassword } from "../security/password.js";
 import credentials from "../model/credentials.js";
 
 async function postRegisterHandler(req, res, next) {
