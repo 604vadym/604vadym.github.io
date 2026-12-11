@@ -14,41 +14,61 @@
     <div class="card">
       <div class="card-header">
         <h1>📚 Articles</h1>
-        <div class="badge">Total: <%= articles.length %>
-        </div>
+        <div class="badge">Total: <%= articles.length %></div>
       </div>
       <div class="card-body">
         <% if (articles && articles.length > 0) { %>
           <div class="articles-list">
             <% articles.forEach(article => { %>
-              <a href="/articles/<%= article._id %>" class="article-item">
-                <div class="article-title">
-                  <%= article.title %>
+              <% if (article._id) { %>
+                <a href="/articles/<%= article._id %>" class="article-item">
+                  <% if (article.title !== undefined) { %>
+                    <div class="article-title">
+                      <%= article.title %>
+                    </div>
+                  <% } %>
+                  <% if (article.author !== undefined) { %>
+                    <div class="article-author">
+                      Author: <%= article.author %>
+                    </div>
+                  <% } %>
+                  <div class="article-id">ID: <%= article._id %></div>
+                </a>
+              <% } else { %>
+                <div class="article-item">
+                  <% if (article.title !== undefined) { %>
+                    <div class="article-title">
+                      <%= article.title %>
+                    </div>
+                  <% } %>
+                  <% if (article.author !== undefined) { %>
+                    <div class="article-author">
+                      Author: <%= article.author %>
+                    </div>
+                  <% } %>
                 </div>
-                <div class="article-id">ID: <%= article._id %>
-                </div>
-              </a>
-              <% }) %>
+              <% } %>
+            <% }) %>
           </div>
-          <% } else { %>
-            <div class="empty-state">
-              <h3>📭 No Articles</h3>
-              <p>The article list is empty</p>
-            </div>
-            <% } %>
+        <% } else { %>
+          <div class="empty-state">
+            <h3>📭 No Articles</h3>
+            <p>The article list is empty</p>
+          </div>
+        <% } %>
 
-              <div class="navigation">
-                <a href="/users" class="nav-link">👥 View Users</a>
-                <a href="/theme" class="nav-link">🎨 Change Theme</a>
-                <% if (isAuth) { %>
-                  <a href="/protected" class="nav-link">🔒 Protected Route</a>
-                  <a href="/logout" class="nav-link">🚪 Logout</a>
-                <% } else { %>
-                  <a href="/login" class="nav-link">🔑 Login</a>
-                  <a href="/register" class="nav-link">📝 Register</a>
-                <% } %>
-                <a href="/" class="nav-link">🏠 Home</a>
-              </div>
+        <div class="navigation">
+          <a href="/users" class="nav-link">👥 View Users</a>
+          <a href="/theme" class="nav-link">🎨 Change Theme</a>
+          <% if (isAuth) { %>
+            <a href="/protected" class="nav-link">🔒 Protected Route</a>
+            <a href="/logout" class="nav-link">🚪 Logout</a>
+          <% } else { %>
+            <a href="/login" class="nav-link">🔑 Login</a>
+            <a href="/register" class="nav-link">📝 Register</a>
+          <% } %>
+          <a href="/" class="nav-link">🏠 Home</a>
+        </div>
       </div>
     </div>
   </div>

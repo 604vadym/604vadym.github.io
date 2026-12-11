@@ -16,9 +16,19 @@ html(lang="en")
           if users && users.length > 0
             .users-list
               each user in users
-                a.user-item(href=`/users/${user._id}`)
-                  .user-name= user.name
-                  .user-id ID: #{user._id}
+                if user._id
+                  a.user-item(href=`/users/${user._id}`)
+                    if user.name !== undefined
+                      .user-name= user.name
+                    .user-id ID: #{user._id}
+                    if user.age !== undefined
+                      .user-age Age: #{user.age}
+                else
+                  .user-item
+                    if user.name !== undefined
+                      .user-name= user.name
+                    if user.age !== undefined
+                      .user-age Age: #{user.age}
           else
             .empty-state
               h3 📭 No Users

@@ -3,7 +3,7 @@ html(lang="en")
   head
     meta(charset="UTF-8")
     meta(name="viewport", content="width=device-width, initial-scale=1.0")
-    title= `User: ${user.name} - Express Server`
+    title= user.name ? `User: ${user.name} - Express Server` : "User Details - Express Server"
     link(rel="icon" href="/favicon.ico")
     link(rel="stylesheet", href="/css/styles.css")
   body(class=theme)
@@ -15,11 +15,17 @@ html(lang="en")
         h1.detail-title 👤 User Details
         
         .detail-info
-          .detail-label Username:
-          .detail-value= user.name
-          
-          .detail-label ID:
-          .detail-value= user._id
+          if user.name !== undefined
+            .detail-label Username:
+            .detail-value= user.name
+
+          if user.age !== undefined
+            .detail-label Age:
+            .detail-value= user.age
+
+          if user._id
+            .detail-label ID:
+            .detail-value= user._id
         
         .navigation
           a.nav-link(href="/users") 👥 All Users
