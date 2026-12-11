@@ -122,13 +122,27 @@ export default class Storage {
         };
     }
 
-    // delete(id) {
-    //     return this.#map.delete(id);
-    // }
+    async deleteOne(id) {
+        if (!ObjectId.isValid(id)) {
+            return false;
+        }
 
-    // async #isExists(id) {
-    // return Boolean(await this.getOne(id));
-    // }
+        const collection = await this.#getCollection();
+        const result = await collection.deleteOne({ _id: new ObjectId(id) });
+
+        return Boolean(result.deletedCount);
+    }
+
+    async deleteMany(filter) {
+        if (!filter || typeof filter !== "object" || Array.isArray(filter)) {
+            throw new TypeError("Filter must be an object");
+        }
+
+        const collection = await this.#getCollection();
+        const result = await collection.deleteMany(filter);
+
+        return Boolean(result.deletedCount);
+    }
 
     async #getCollection() {
         const db = await connectDB();

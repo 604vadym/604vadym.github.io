@@ -7,6 +7,7 @@ import {
     patchUserByIdHandler,
     patchUsersByPropertyHandler,
     deleteUserByIdHandler,
+    deleteUsersByPropertyHandler,
 } from "../controllers/users.js";
 import { demoAuth, strictAuth } from "../middleware/auth.js";
 import {
@@ -27,6 +28,12 @@ router
         validateUserDataPatch,
         validateUserQuery,
         patchUsersByPropertyHandler,
+    )
+    .delete(
+        demoAuth,
+        strictAuth,
+        validateUserQuery,
+        deleteUsersByPropertyHandler,
     );
 
 router

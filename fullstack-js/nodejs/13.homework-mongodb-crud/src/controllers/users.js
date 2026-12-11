@@ -70,8 +70,27 @@ async function patchUsersByPropertyHandler(req, res, next) {
     res.status(200).json(result);
 }
 
-function deleteUserByIdHandler(req, res) {
-    users.delete(req.params.userId);
+async function deleteUserByIdHandler(req, res, next) {
+    const isDeleted = await users.deleteOne(req.params.userId);
+
+    if (!isDeleted) {
+        const error = new Error("User not found");
+        error.status = 404;
+        return next(error);
+    }
+
+    res.status(204).send();
+}
+
+async function deleteUsersByPropertyHandler(req, res, next) {
+    const isDeleted = await users.deleteMany(req.filter);
+
+    if (!isDeleted) {
+        const error = new Error("No users found matching the filter");
+        error.status = 404;
+        return next(error);
+    }
+
     res.status(204).send();
 }
 
@@ -99,6 +118,7 @@ export {
     patchUserByIdHandler,
     patchUsersByPropertyHandler,
     deleteUserByIdHandler,
+    deleteUsersByPropertyHandler,
     getUsersHandlerAPI,
     getUserByIdHandlerAPI,
 };

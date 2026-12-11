@@ -7,6 +7,7 @@ import {
     patchArticleByIdHandler,
     patchArticlesByPropertyHandler,
     deleteArticleByIdHandler,
+    deleteArticlesByPropertyHandler,
 } from "../controllers/articles.js";
 import { demoAuth } from "../middleware/auth.js";
 import {
@@ -28,6 +29,12 @@ router
         validateArticleDataPatch,
         validateArticleQuery,
         patchArticlesByPropertyHandler,
+    )
+    .delete(
+        demoAuth,
+        demoArticleAccess,
+        validateArticleQuery,
+        deleteArticlesByPropertyHandler,
     );
 
 router

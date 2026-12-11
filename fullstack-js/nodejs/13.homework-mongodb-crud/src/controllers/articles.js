@@ -70,8 +70,27 @@ async function patchArticlesByPropertyHandler(req, res, next) {
     res.status(200).json(result);
 }
 
-function deleteArticleByIdHandler(req, res) {
-    articles.delete(req.params.articleId);
+async function deleteArticleByIdHandler(req, res, next) {
+    const isDeleted = await articles.deleteOne(req.params.articleId);
+
+    if (!isDeleted) {
+        const error = new Error("Article not found");
+        error.status = 404;
+        return next(error);
+    }
+
+    res.status(204).send();
+}
+
+async function deleteArticlesByPropertyHandler(req, res, next) {
+    const isDeleted = await articles.deleteMany(req.filter);
+
+    if (!isDeleted) {
+        const error = new Error("No articles found matching the filter");
+        error.status = 404;
+        return next(error);
+    }
+
     res.status(204).send();
 }
 
@@ -99,6 +118,7 @@ export {
     patchArticleByIdHandler,
     patchArticlesByPropertyHandler,
     deleteArticleByIdHandler,
+    deleteArticlesByPropertyHandler,
     getArticlesHandlerAPI,
     getArticleByIdHandlerAPI,
 };
