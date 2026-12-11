@@ -87,10 +87,7 @@ function normalizeUserDataPatch(user) {
 function validateUserDataPatch(req, res, next) {
     const isBodyArray = Array.isArray(req.body);
 
-    const isValidBody = isBodyArray
-        ? req.body.length > 0 &&
-          req.body.every((user) => assertUserBodyPatch(user))
-        : assertUserBodyPatch(req.body);
+    const isValidBody = !isBodyArray && assertUserBodyPatch(req.body);
 
     if (!isValidBody) {
         const error = new Error("Invalid request");
@@ -220,10 +217,7 @@ function normalizeArticleDataPatch(article) {
 function validateArticleDataPatch(req, res, next) {
     const isBodyArray = Array.isArray(req.body);
 
-    const isValidBody = isBodyArray
-        ? req.body.length > 0 &&
-          req.body.every((article) => assertArticleBodyPatch(article))
-        : assertArticleBodyPatch(req.body);
+    const isValidBody = !isBodyArray && assertArticleBodyPatch(req.body);
 
     if (!isValidBody) {
         const error = new Error("Invalid request");
