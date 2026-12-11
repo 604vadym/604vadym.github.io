@@ -4,6 +4,7 @@ import passport from "passport";
 import { Strategy as LocalStrategy } from "passport-local";
 import path from "path";
 import cookieParser from "cookie-parser";
+import "dotenv/config";
 import ejs from "ejs";
 import router from "./routes/index.js";
 import {
@@ -21,10 +22,14 @@ import {
     deserializeUser,
 } from "./security/passport.js";
 
+if (!process.env.SESSION_SECRET) {
+    throw new Error("SESSION_SECRET environment variable is required");
+}
+
 const PORT = 3000;
+
 const sessionOptions = {
-    // Hardcoded secret is used intentionally for demonstration purposes in this educational project.
-    secret: "888888880123456789987654321001234567899876543210012345678998765432100123456789987654321088888888",
+    secret: process.env.SESSION_SECRET,
     resave: false,
     saveUninitialized: false,
     cookie: {
