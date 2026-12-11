@@ -11,13 +11,30 @@ export default class Storage {
         this.#dbCollection = dbCollection.trim();
     }
 
-    async getOne(id) {
+    async getOneById(id) {
         if (!ObjectId.isValid(id)) {
             return null;
         }
 
         const collection = await this.#getCollection();
         return collection.findOne({ _id: new ObjectId(id) });
+    }
+
+    async getOneByProperty(property, value) {
+        if (typeof property !== "string" || !property.trim()) {
+            throw new TypeError("Property must be a non-empty string");
+        }
+
+        if (value === null || value === undefined) {
+            throw new TypeError("Value must not be null or undefined");
+        }
+
+        if (property === "id" || property === "_id") {
+            return this.getOneById(value);
+        }
+
+        const collection = await this.#getCollection();
+        return collection.findOne({ [property]: value });
     }
 
     async getAll(projection) {

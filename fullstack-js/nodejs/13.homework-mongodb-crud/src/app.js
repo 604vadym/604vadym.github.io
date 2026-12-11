@@ -45,32 +45,46 @@ app.use(session(sessionOptions));
 app.use(passport.initialize());
 app.use(passport.session());
 
-// User credentials and sessions are stored in memory for simplicity
-// in this educational project (data resets on server restart).
 passport.use(
-    new LocalStrategy({ usernameField: "email" }, (email, password, done) => {
-        const normalizedEmail = email.trim().toLowerCase();
-        const user = credentials.getByEmail(normalizedEmail);
+    new LocalStrategy(
+        { usernameField: "email" },
+        async (email, password, done) => {
+            try {
+                const normalizedEmail = email.trim().toLowerCase();
+                const user = await credentials.getOneByProperty(
+                    "email",
+                    normalizedEmail,
+                );
 
-        if (!user || user.password !== password) {
-            return done(null, false, { message: "Invalid login credentials" });
-        }
+                if (!user || user.password !== password) {
+                    return done(null, false, {
+                        message: "Invalid login credentials",
+                    });
+                }
 
-        return done(null, { id: user.id, email: user.email });
-    }),
+                done(null, { id: user._id, email: user.email });
+            } catch (err) {
+                done(err);
+            }
+        },
+    ),
 );
 
 passport.serializeUser((user, done) => {
     done(null, user.id);
 });
 
-passport.deserializeUser((id, done) => {
-    const user = credentials.get(id);
+passport.deserializeUser(async (id, done) => {
+    try {
+        const user = await credentials.getOneById(id);
 
-    if (user) {
-        done(null, { id: user.id, email: user.email });
-    } else {
-        done(null, false);
+        if (user) {
+            done(null, { id: user._id, email: user.email });
+        } else {
+            done(null, false);
+        }
+    } catch (err) {
+        done(err);
     }
 });
 

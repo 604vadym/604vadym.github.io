@@ -1,3 +1,3 @@
-import StorageCredentials from "./storage-credentials.js";
+import Storage from "./storage.js";
 
-export default new StorageCredentials(new Map());
+export default new Storage("Credentials");

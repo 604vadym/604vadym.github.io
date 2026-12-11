@@ -15,7 +15,7 @@ async function getArticlesHandler(req, res) {
 
 async function getArticleByIdHandler(req, res, next) {
     const acceptHeader = req.headers.accept || "";
-    const article = await articles.getOne(req.params.articleId);
+    const article = await articles.getOneById(req.params.articleId);
 
     if (!article) {
         const error = new Error("Article not found");
@@ -99,7 +99,7 @@ async function getArticlesHandlerAPI(req, res) {
 }
 
 async function getArticleByIdHandlerAPI(req, res, next) {
-    const article = await articles.getOne(req.params.articleId);
+    const article = await articles.getOneById(req.params.articleId);
 
     if (!article) {
         const error = new Error("Article not found");

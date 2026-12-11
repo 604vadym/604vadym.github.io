@@ -1,7 +1,7 @@
 import { getTheme, isAuthenticated } from "../utils/helpers.js";
 import credentials from "../model/credentials.js";
 
-function postRegisterHandler(req, res, next) {
+async function postRegisterHandler(req, res, next) {
     const currentTheme = getTheme(req);
     const isAuth = isAuthenticated(req);
     const { email, password } = req.body;
@@ -25,7 +25,10 @@ function postRegisterHandler(req, res, next) {
         return next(error);
     }
 
-    const existingUser = credentials.getByEmail(normalizedEmail);
+    const existingUser = await credentials.getOneByProperty(
+        "email",
+        normalizedEmail,
+    );
 
     if (existingUser) {
         const error = new Error("User with this email already exists");
@@ -35,7 +38,7 @@ function postRegisterHandler(req, res, next) {
 
     // Password hashing is intentionally omitted
     // for simplicity in this educational project.
-    credentials.add({ email: normalizedEmail, password });
+    await credentials.postOne({ email: normalizedEmail, password });
 
     res.status(201).send(`
     <!DOCTYPE html>

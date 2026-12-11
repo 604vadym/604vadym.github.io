@@ -15,7 +15,7 @@ async function getUsersHandler(req, res) {
 
 async function getUserByIdHandler(req, res, next) {
     const acceptHeader = req.headers.accept || "";
-    const user = await users.getOne(req.params.userId);
+    const user = await users.getOneById(req.params.userId);
 
     if (!user) {
         const error = new Error("User not found");
@@ -99,7 +99,7 @@ async function getUsersHandlerAPI(req, res) {
 }
 
 async function getUserByIdHandlerAPI(req, res, next) {
-    const user = await users.getOne(req.params.userId);
+    const user = await users.getOneById(req.params.userId);
 
     if (!user) {
         const error = new Error("User not found");
