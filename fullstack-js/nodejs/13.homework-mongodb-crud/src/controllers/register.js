@@ -1,4 +1,5 @@
 import { getTheme, isAuthenticated } from "../utils/helpers.js";
+import { hashPassword } from "../utils/password.js";
 import credentials from "../model/credentials.js";
 
 async function postRegisterHandler(req, res, next) {
@@ -36,9 +37,13 @@ async function postRegisterHandler(req, res, next) {
         return next(error);
     }
 
-    // Password hashing is intentionally omitted
-    // for simplicity in this educational project.
-    await credentials.postOne({ email: normalizedEmail, password });
+    const { salt, hash } = await hashPassword(password);
+
+    await credentials.postOne({
+        email: normalizedEmail,
+        salt,
+        passwordHash: hash,
+    });
 
     res.status(201).send(`
     <!DOCTYPE html>

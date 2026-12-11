@@ -16,6 +16,7 @@ import { locals } from "./middleware/locals.js";
 import credentials from "./model/credentials.js";
 import { connectDB } from "./db.js";
 import { client } from "./db.js";
+import { verifyPassword } from "./utils/password.js";
 
 const PORT = 3000;
 const sessionOptions = {
@@ -56,7 +57,14 @@ passport.use(
                     normalizedEmail,
                 );
 
-                if (!user || user.password !== password) {
+                if (
+                    !user ||
+                    !(await verifyPassword(
+                        password,
+                        user.salt,
+                        user.passwordHash,
+                    ))
+                ) {
                     return done(null, false, {
                         message: "Invalid login credentials",
                     });
