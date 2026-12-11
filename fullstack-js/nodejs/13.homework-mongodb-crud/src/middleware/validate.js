@@ -1,15 +1,18 @@
 function assertUserBody(user) {
     const { name, age } = user ?? {};
-    return (
-        typeof name === "string" &&
-        name.trim().length > 0 &&
-        Number.isFinite(age) &&
-        Number.isInteger(age)
-    );
+
+    if (name === undefined || age === undefined) return false;
+
+    if (typeof name !== "string") return false;
+    if (!Number.isFinite(age) || !Number.isInteger(age)) return false;
+
+    if (name.trim().length === 0) return false;
+
+    return true;
 }
 
 function isValidUser(user) {
-    return user.name.length <= 100 && user.age >= 0 && user.age <= 120;
+    return user.name.trim().length <= 100 && user.age >= 0 && user.age <= 120;
 }
 
 function normalizeUserData(user) {
@@ -61,7 +64,7 @@ function assertUserBodyPatch(user) {
     if (age !== undefined && (!Number.isFinite(age) || !Number.isInteger(age)))
         return false;
 
-    if (typeof name === "string") return name.trim().length > 0;
+    if (typeof name === "string" && name.trim().length === 0) return false;
 
     return true;
 }
@@ -69,14 +72,14 @@ function assertUserBodyPatch(user) {
 function isValidUserPatch(user) {
     const { name, age } = user ?? {};
 
-    if (typeof name === "string" && name.length > 100) return false;
+    if (name !== undefined && name.trim().length > 100) return false;
     if (age !== undefined && (age < 0 || age > 120)) return false;
 
     return true;
 }
 
 function normalizeUserDataPatch(user) {
-    if (typeof user.name === "string") {
+    if (user.name !== undefined) {
         user.name = user.name.trim();
     }
 }
@@ -120,16 +123,23 @@ function validateUserDataPatch(req, res, next) {
 
 function assertArticleBody(article) {
     const { title, author } = article ?? {};
-    return (
-        typeof title === "string" &&
-        title.trim().length > 0 &&
-        typeof author === "string" &&
-        author.trim().length > 0
-    );
+
+    if (title === undefined || author === undefined) return false;
+
+    if (typeof title !== "string") return false;
+    if (typeof author !== "string") return false;
+
+    if (title.trim().length === 0) return false;
+    if (author.trim().length === 0) return false;
+
+    return true;
 }
 
 function isValidArticle(article) {
-    return article.title.length <= 200 && article.author.length <= 100;
+    return (
+        article.title.trim().length <= 200 &&
+        article.author.trim().length <= 100
+    );
 }
 
 function normalizeArticleData(article) {
@@ -177,31 +187,32 @@ function validateArticleData(req, res, next) {
 function assertArticleBodyPatch(article) {
     const { title, author } = article ?? {};
 
+    if (title === undefined && author === undefined) return false;
+
     if (title !== undefined && typeof title !== "string") return false;
     if (author !== undefined && typeof author !== "string") return false;
 
-    return (
-        (title === undefined || title.trim().length > 0) &&
-        (author === undefined || author.trim().length > 0) &&
-        (title !== undefined || author !== undefined)
-    );
+    if (typeof title === "string" && title.trim().length === 0) return false;
+    if (typeof author === "string" && author.trim().length === 0) return false;
+
+    return true;
 }
 
 function isValidArticlePatch(article) {
     const { title, author } = article ?? {};
 
-    if (typeof title === "string" && title.length > 200) return false;
-    if (typeof author === "string" && author.length > 100) return false;
+    if (title !== undefined && title.trim().length > 200) return false;
+    if (author !== undefined && author.trim().length > 100) return false;
 
     return true;
 }
 
 function normalizeArticleDataPatch(article) {
-    if (typeof article.title === "string") {
+    if (article.title !== undefined) {
         article.title = article.title.trim();
     }
 
-    if (typeof article.author === "string") {
+    if (article.author !== undefined) {
         article.author = article.author.trim();
     }
 }
