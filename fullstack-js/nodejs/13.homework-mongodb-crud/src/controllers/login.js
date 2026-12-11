@@ -1,4 +1,9 @@
 import passport from "passport";
+import {
+    MAX_PASSWORD_LENGTH,
+    isValidEmail,
+    isValidLoginPassword,
+} from "../security/credentials-validation.js";
 import { getTheme, isAuthenticated } from "../utils/helpers.js";
 
 function postLoginHandler(req, res, next) {
@@ -6,19 +11,15 @@ function postLoginHandler(req, res, next) {
     const { email, password } = req.body;
     const normalizedEmail = email?.trim().toLowerCase();
 
-    // Email and password validation is intentionally minimal and purely formal.
-    // Credentials are used only for demonstration purposes, not for real authentication.
-    if (!normalizedEmail || !password) {
-        const error = new Error(
-            "Invalid request: email and password are required",
-        );
+    if (!isValidEmail(normalizedEmail)) {
+        const error = new Error("Invalid email address");
         error.status = 400;
         return next(error);
     }
 
-    if (password.length < 7) {
+    if (!isValidLoginPassword(password)) {
         const error = new Error(
-            "Invalid request: password must be at least 7 characters long",
+            `Password must be a non-empty string no longer than ${MAX_PASSWORD_LENGTH} characters`,
         );
         error.status = 400;
         return next(error);

@@ -1,3 +1,10 @@
+const MAX_USER_NAME_LENGTH = 100;
+const MIN_USER_AGE = 0;
+const MAX_USER_AGE = 120;
+
+const MAX_ARTICLE_TITLE_LENGTH = 200;
+const MAX_ARTICLE_AUTHOR_LENGTH = 100;
+
 function assertUserBody(user) {
     const { name, age } = user ?? {};
 
@@ -12,7 +19,11 @@ function assertUserBody(user) {
 }
 
 function isValidUser(user) {
-    return user.name.trim().length <= 100 && user.age >= 0 && user.age <= 120;
+    return (
+        user.name.trim().length <= MAX_USER_NAME_LENGTH &&
+        user.age >= MIN_USER_AGE &&
+        user.age <= MAX_USER_AGE
+    );
 }
 
 function normalizeUserData(user) {
@@ -38,7 +49,7 @@ function validateUserData(req, res, next) {
 
     if (!isValidData) {
         const error = new Error(
-            "Invalid request: name must not exceed 100 characters and age must be between 0 and 120",
+            `Invalid request: name must not exceed ${MAX_USER_NAME_LENGTH} characters and age must be between ${MIN_USER_AGE} and ${MAX_USER_AGE}`,
         );
         error.status = 400;
         return next(error);
@@ -72,8 +83,10 @@ function assertUserBodyPatch(user) {
 function isValidUserPatch(user) {
     const { name, age } = user ?? {};
 
-    if (name !== undefined && name.trim().length > 100) return false;
-    if (age !== undefined && (age < 0 || age > 120)) return false;
+    if (name !== undefined && name.trim().length > MAX_USER_NAME_LENGTH)
+        return false;
+    if (age !== undefined && (age < MIN_USER_AGE || age > MAX_USER_AGE))
+        return false;
 
     return true;
 }
@@ -95,13 +108,11 @@ function validateUserDataPatch(req, res, next) {
         return next(error);
     }
 
-    const isValidData = isBodyArray
-        ? req.body.every((user) => isValidUserPatch(user))
-        : isValidUserPatch(req.body);
+    const isValidData = isValidUserPatch(req.body);
 
     if (!isValidData) {
         const error = new Error(
-            "Invalid request: name must not exceed 100 characters and age must be between 0 and 120",
+            `Invalid request: name must not exceed ${MAX_USER_NAME_LENGTH} characters and age must be between ${MIN_USER_AGE} and ${MAX_USER_AGE}`,
         );
         error.status = 400;
         return next(error);
@@ -109,11 +120,7 @@ function validateUserDataPatch(req, res, next) {
 
     console.log("User data validation passed");
 
-    if (isBodyArray) {
-        req.body.forEach(normalizeUserDataPatch);
-    } else {
-        normalizeUserDataPatch(req.body);
-    }
+    normalizeUserDataPatch(req.body);
 
     next();
 }
@@ -134,8 +141,8 @@ function assertArticleBody(article) {
 
 function isValidArticle(article) {
     return (
-        article.title.trim().length <= 200 &&
-        article.author.trim().length <= 100
+        article.title.trim().length <= MAX_ARTICLE_TITLE_LENGTH &&
+        article.author.trim().length <= MAX_ARTICLE_AUTHOR_LENGTH
     );
 }
 
@@ -164,7 +171,7 @@ function validateArticleData(req, res, next) {
 
     if (!isValidData) {
         const error = new Error(
-            "Invalid request: title must not exceed 200 characters and author must not exceed 100 characters",
+            `Invalid request: title must not exceed ${MAX_ARTICLE_TITLE_LENGTH} characters and author must not exceed ${MAX_ARTICLE_AUTHOR_LENGTH} characters`,
         );
         error.status = 400;
         return next(error);
@@ -198,8 +205,13 @@ function assertArticleBodyPatch(article) {
 function isValidArticlePatch(article) {
     const { title, author } = article ?? {};
 
-    if (title !== undefined && title.trim().length > 200) return false;
-    if (author !== undefined && author.trim().length > 100) return false;
+    if (title !== undefined && title.trim().length > MAX_ARTICLE_TITLE_LENGTH)
+        return false;
+    if (
+        author !== undefined &&
+        author.trim().length > MAX_ARTICLE_AUTHOR_LENGTH
+    )
+        return false;
 
     return true;
 }
@@ -225,13 +237,11 @@ function validateArticleDataPatch(req, res, next) {
         return next(error);
     }
 
-    const isValidData = isBodyArray
-        ? req.body.every((article) => isValidArticlePatch(article))
-        : isValidArticlePatch(req.body);
+    const isValidData = isValidArticlePatch(req.body);
 
     if (!isValidData) {
         const error = new Error(
-            "Invalid request: title must not exceed 200 characters and author must not exceed 100 characters",
+            `Invalid request: title must not exceed ${MAX_ARTICLE_TITLE_LENGTH} characters and author must not exceed ${MAX_ARTICLE_AUTHOR_LENGTH} characters`,
         );
         error.status = 400;
         return next(error);
@@ -239,11 +249,7 @@ function validateArticleDataPatch(req, res, next) {
 
     console.log("Article data validation passed");
 
-    if (isBodyArray) {
-        req.body.forEach(normalizeArticleDataPatch);
-    } else {
-        normalizeArticleDataPatch(req.body);
-    }
+    normalizeArticleDataPatch(req.body);
 
     next();
 }
@@ -291,11 +297,12 @@ function validateUserQuery(req, res, next) {
     }
 
     if (
-        (name !== undefined && name.trim().length > 100) ||
-        (age !== undefined && (Number(age) < 0 || Number(age) > 120))
+        (name !== undefined && name.trim().length > MAX_USER_NAME_LENGTH) ||
+        (age !== undefined &&
+            (Number(age) < MIN_USER_AGE || Number(age) > MAX_USER_AGE))
     ) {
         const error = new Error(
-            "Invalid request: name must not exceed 100 characters and age must be between 0 and 120",
+            `Invalid request: name must not exceed ${MAX_USER_NAME_LENGTH} characters and age must be between ${MIN_USER_AGE} and ${MAX_USER_AGE}`,
         );
         error.status = 400;
         return next(error);
@@ -350,11 +357,13 @@ function validateArticleQuery(req, res, next) {
     }
 
     if (
-        (title !== undefined && title.trim().length > 200) ||
-        (author !== undefined && author.trim().length > 100)
+        (title !== undefined &&
+            title.trim().length > MAX_ARTICLE_TITLE_LENGTH) ||
+        (author !== undefined &&
+            author.trim().length > MAX_ARTICLE_AUTHOR_LENGTH)
     ) {
         const error = new Error(
-            "Invalid request: title must not exceed 200 characters and author must not exceed 100 characters",
+            `Invalid request: title must not exceed ${MAX_ARTICLE_TITLE_LENGTH} characters and author must not exceed ${MAX_ARTICLE_AUTHOR_LENGTH} characters`,
         );
         error.status = 400;
         return next(error);
