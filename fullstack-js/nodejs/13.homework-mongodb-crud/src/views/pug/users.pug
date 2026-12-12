@@ -16,11 +16,11 @@ html(lang="en")
           if users && users.length > 0
             .users-list
               each user in users
-                if user._id
-                  a.user-item(href=`/users/${user._id}`)
+                if user.id
+                  a.user-item(href=`/users/${user.id}`)
                     if user.name !== undefined
                       .user-name= user.name
-                    .user-id ID: #{user._id}
+                    .user-id ID: #{user.id}
                     if user.age !== undefined
                       .user-age Age: #{user.age}
                 else

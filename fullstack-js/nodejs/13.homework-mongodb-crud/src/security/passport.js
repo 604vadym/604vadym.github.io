@@ -18,7 +18,7 @@ async function verifyCredentials(email, password, done) {
             });
         }
 
-        done(null, { id: user._id, email: user.email });
+        done(null, { id: user.id, email: user.email });
     } catch (err) {
         done(err);
     }
@@ -33,7 +33,7 @@ async function deserializeUser(id, done) {
         const user = await credentials.getOneById(id);
 
         if (user) {
-            done(null, { id: user._id, email: user.email });
+            done(null, { id: user.id, email: user.email });
         } else {
             done(null, false);
         }

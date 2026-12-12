@@ -20,8 +20,8 @@
         <% if (articles && articles.length > 0) { %>
           <div class="articles-list">
             <% articles.forEach(article => { %>
-              <% if (article._id) { %>
-                <a href="/articles/<%= article._id %>" class="article-item">
+              <% if (article.id) { %>
+                <a href="/articles/<%= article.id %>" class="article-item">
                   <% if (article.title !== undefined) { %>
                     <div class="article-title">
                       <%= article.title %>
@@ -32,7 +32,7 @@
                       Author: <%= article.author %>
                     </div>
                   <% } %>
-                  <div class="article-id">ID: <%= article._id %></div>
+                  <div class="article-id">ID: <%= article.id %></div>
                 </a>
               <% } else { %>
                 <div class="article-item">

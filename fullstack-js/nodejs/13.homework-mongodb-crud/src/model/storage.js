@@ -17,7 +17,9 @@ export default class Storage {
         }
 
         const collection = await this.#getCollection();
-        return collection.findOne({ _id: new ObjectId(id) });
+        const document = await collection.findOne({ _id: new ObjectId(id) });
+
+        return this.#normalizeDocument(document);
     }
 
     async getOneByProperty(property, value) {
@@ -29,12 +31,14 @@ export default class Storage {
             throw new TypeError("Value must not be null or undefined");
         }
 
-        if (property === "id" || property === "_id") {
+        if (property === "id") {
             return this.getOneById(value);
         }
 
         const collection = await this.#getCollection();
-        return collection.findOne({ [property]: value });
+        const document = await collection.findOne({ [property]: value });
+
+        return this.#normalizeDocument(document);
     }
 
     async getAll(projection) {
@@ -46,7 +50,11 @@ export default class Storage {
         }
 
         const collection = await this.#getCollection();
-        return collection.find({}, projection ? { projection } : {}).toArray();
+        const documents = await collection
+            .find({}, this.#normalizeProjection(projection))
+            .toArray();
+
+        return documents.map((document) => this.#normalizeDocument(document));
     }
 
     async postOne(item) {
@@ -59,7 +67,7 @@ export default class Storage {
         const collection = await this.#getCollection();
         const result = await collection.insertOne(cleanData);
 
-        return { _id: result.insertedId, ...cleanData };
+        return { id: result.insertedId, ...cleanData };
     }
 
     async postMany(items) {
@@ -77,7 +85,7 @@ export default class Storage {
         const result = await collection.insertMany(cleanData);
 
         return cleanData.map((item, i) => ({
-            _id: result.insertedIds[i],
+            id: result.insertedIds[i],
             ...item,
         }));
     }
@@ -101,7 +109,7 @@ export default class Storage {
             cleanData,
         );
 
-        return result.matchedCount > 0 ? { _id: id, ...cleanData } : null;
+        return result.matchedCount > 0 ? { id, ...cleanData } : null;
     }
 
     async patchOne(id, item) {
@@ -123,7 +131,7 @@ export default class Storage {
             { $set: cleanData },
         );
 
-        return result.matchedCount > 0 ? { _id: id, ...cleanData } : null;
+        return result.matchedCount > 0 ? { id, ...cleanData } : null;
     }
 
     async patchMany(filter, item) {
@@ -176,5 +184,21 @@ export default class Storage {
     #removeId(item) {
         const { id: _, _id: __, ...cleanData } = item;
         return cleanData;
+    }
+
+    #normalizeProjection(projection) {
+        if (!projection) return {};
+
+        return {
+            ...this.#removeId(projection),
+            _id: Boolean(projection.id),
+        };
+    }
+
+    #normalizeDocument(document) {
+        if (!document) return null;
+
+        const { _id, ...data } = document;
+        return { ...data, id: _id };
     }
 }

@@ -152,6 +152,17 @@ The implementation provides the following operations:
 
 The `Storage` class is reused by the `Users`, `Articles` and `Credentials` models.
 
+**Document Identifier Mapping**
+
+MongoDB uses `_id` as the primary identifier for stored documents. The Storage layer encapsulates this database-specific field and exposes the identifier as `id` throughout the application.
+
+- Incoming documents have both `id` and `_id` fields removed before write operations, keeping database-managed identifiers separate from application data.
+- Retrieved documents are normalized by replacing `_id` with `id`.
+- Field projections use the application-level `id` field, which is internally mapped to MongoDB's `_id`.
+- Controllers, templates and API clients work exclusively with `id` and do not need to know about MongoDB's internal identifier field.
+
+This separates the application's data representation from the database document structure.
+
 **Document retrieval**
 
 The `getAll()` method uses MongoDB's `find()` followed by `toArray()` to retrieve documents from a collection.
@@ -197,7 +208,7 @@ User pages are rendered using Pug templates, while article pages use EJS templat
 
 The list pages display the total number of retrieved documents and provide links to individual resource pages.
 
-The detail pages display the document's data and MongoDB identifier.
+The detail pages display the document's data and application-level identifier (`id`).
 
 The `/users` and `/articles` collection routes also support content negotiation through the `Accept` request header:
 
@@ -263,13 +274,13 @@ Example response:
 ]
 ```
 
-To include the MongoDB identifier:
+To include the document identifier in the response:
 
 ```http
 GET /api/users?fields=id,name
 ```
 
-The `id` selection maps to MongoDB's `_id` field in the returned document.
+The `id` selection is internally mapped to MongoDB's `_id` field by the Storage layer. The returned document uses the application-level `id` field.
 
 Allowed user fields:
 
@@ -408,7 +419,7 @@ Example response (`201 Created`):
 
 ```json
 {
-    "_id": "65f123456789abcdef123456",
+    "id": "65f123456789abcdef123456",
     "name": "John",
     "age": 30
 }
@@ -437,12 +448,12 @@ Example response (`201 Created`):
 ```json
 [
     {
-        "_id": "65f123456789abcdef123456",
+        "id": "65f123456789abcdef123456",
         "name": "John",
         "age": 30
     },
     {
-        "_id": "65f123456789abcdef123457",
+        "id": "65f123456789abcdef123457",
         "name": "Jane",
         "age": 25
     }
@@ -517,7 +528,7 @@ Example response (`201 Created`):
 
 ```json
 {
-    "_id": "65f123456789abcdef123458",
+    "id": "65f123456789abcdef123458",
     "title": "Introduction to Node.js",
     "author": "John Smith"
 }
@@ -621,7 +632,7 @@ During registration:
 
 During login, Passport retrieves the corresponding credentials document and verifies the submitted password using the stored salt and hash.
 
-The application serializes the authenticated user's MongoDB identifier into the session and retrieves the user from MongoDB when deserializing the session.
+The application serializes the authenticated user's identifier into the session and retrieves the corresponding user from MongoDB when deserializing the session.
 
 The session cookie is configured with:
 

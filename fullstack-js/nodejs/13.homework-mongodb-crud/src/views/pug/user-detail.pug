@@ -23,9 +23,9 @@ html(lang="en")
             .detail-label Age:
             .detail-value= user.age
 
-          if user._id
+          if user.id
             .detail-label ID:
-            .detail-value= user._id
+            .detail-value= user.id
         
         .navigation
           a.nav-link(href="/users") 👥 All Users

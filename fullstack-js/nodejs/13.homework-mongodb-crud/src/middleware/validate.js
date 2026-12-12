@@ -431,16 +431,8 @@ function processProjection(req, allowedFields) {
 
     req.projection = {};
 
-    if (!fields.includes("id")) {
-        req.projection._id = 0;
-    } else if (fields.length === 1) {
-        req.projection._id = 1;
-        return;
-    }
-
     for (const field of fields) {
-        if (field === "id") continue;
-        req.projection[field] = 1;
+        req.projection[field] = true;
     }
 }
 
