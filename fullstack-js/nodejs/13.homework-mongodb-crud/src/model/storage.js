@@ -51,7 +51,7 @@ export default class Storage {
 
         const collection = await this.#getCollection();
         const documents = await collection
-            .find({}, this.#normalizeProjection(projection))
+            .find({}, { projection: this.#normalizeProjection(projection) })
             .toArray();
 
         return documents.map((document) => this.#normalizeDocument(document));
@@ -65,9 +65,9 @@ export default class Storage {
         const cleanData = this.#removeId(item);
 
         const collection = await this.#getCollection();
-        const result = await collection.insertOne(cleanData);
+        await collection.insertOne(cleanData);
 
-        return { id: result.insertedId, ...cleanData };
+        return this.#normalizeDocument(cleanData);
     }
 
     async postMany(items) {
@@ -82,12 +82,9 @@ export default class Storage {
         const cleanData = items.map((item) => this.#removeId(item));
 
         const collection = await this.#getCollection();
-        const result = await collection.insertMany(cleanData);
+        await collection.insertMany(cleanData);
 
-        return cleanData.map((item, i) => ({
-            id: result.insertedIds[i],
-            ...item,
-        }));
+        return cleanData.map((item) => this.#normalizeDocument(item));
     }
 
     async putOne(id, item) {
@@ -199,6 +196,6 @@ export default class Storage {
         if (!document) return null;
 
         const { _id, ...data } = document;
-        return { ...data, id: _id };
+        return _id ? { ...data, id: _id } : data;
     }
 }
