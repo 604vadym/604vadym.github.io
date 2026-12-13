@@ -39,40 +39,49 @@ function normalizeUserData(user) {
     user.name = user.name.trim();
 }
 
-function validateUserData(req, res, next) {
-    const isBodyArray = Array.isArray(req.body);
+function validateUserData(rejectArray = true) {
+    return (req, res, next) => {
+        const isBodyArray = Array.isArray(req.body);
 
-    const isValidBody = isBodyArray
-        ? req.body.length > 0 && req.body.every((user) => assertUserBody(user))
-        : assertUserBody(req.body);
+        if (rejectArray && isBodyArray) {
+            const error = new Error("Invalid request");
+            error.status = 400;
+            return next(error);
+        }
 
-    if (!isValidBody) {
-        const error = new Error("Invalid request");
-        error.status = 400;
-        return next(error);
-    }
+        const isValidBody = isBodyArray
+            ? req.body.length > 0 &&
+              req.body.every((user) => assertUserBody(user))
+            : assertUserBody(req.body);
 
-    const isValidData = isBodyArray
-        ? req.body.every((user) => isValidUser(user))
-        : isValidUser(req.body);
+        if (!isValidBody) {
+            const error = new Error("Invalid request");
+            error.status = 400;
+            return next(error);
+        }
 
-    if (!isValidData) {
-        const error = new Error(
-            `Invalid request: name must not exceed ${MAX_USER_NAME_LENGTH} characters and age must be between ${MIN_USER_AGE} and ${MAX_USER_AGE}`,
-        );
-        error.status = 400;
-        return next(error);
-    }
+        const isValidData = isBodyArray
+            ? req.body.every((user) => isValidUser(user))
+            : isValidUser(req.body);
 
-    console.log("User data validation passed");
+        if (!isValidData) {
+            const error = new Error(
+                `Invalid request: name must not exceed ${MAX_USER_NAME_LENGTH} characters and age must be between ${MIN_USER_AGE} and ${MAX_USER_AGE}`,
+            );
+            error.status = 400;
+            return next(error);
+        }
 
-    if (isBodyArray) {
-        req.body.forEach(normalizeUserData);
-    } else {
-        normalizeUserData(req.body);
-    }
+        console.log("User data validation passed");
 
-    next();
+        if (isBodyArray) {
+            req.body.forEach(normalizeUserData);
+        } else {
+            normalizeUserData(req.body);
+        }
+
+        next();
+    };
 }
 
 function assertUserBodyPatch(user) {
@@ -175,41 +184,49 @@ function normalizeArticleData(article) {
     article.author = article.author.trim();
 }
 
-function validateArticleData(req, res, next) {
-    const isBodyArray = Array.isArray(req.body);
+function validateArticleData(rejectArray = true) {
+    return (req, res, next) => {
+        const isBodyArray = Array.isArray(req.body);
 
-    const isValidBody = isBodyArray
-        ? req.body.length > 0 &&
-          req.body.every((article) => assertArticleBody(article))
-        : assertArticleBody(req.body);
+        if (rejectArray && isBodyArray) {
+            const error = new Error("Invalid request");
+            error.status = 400;
+            return next(error);
+        }
 
-    if (!isValidBody) {
-        const error = new Error("Invalid request");
-        error.status = 400;
-        return next(error);
-    }
+        const isValidBody = isBodyArray
+            ? req.body.length > 0 &&
+              req.body.every((article) => assertArticleBody(article))
+            : assertArticleBody(req.body);
 
-    const isValidData = isBodyArray
-        ? req.body.every((article) => isValidArticle(article))
-        : isValidArticle(req.body);
+        if (!isValidBody) {
+            const error = new Error("Invalid request");
+            error.status = 400;
+            return next(error);
+        }
 
-    if (!isValidData) {
-        const error = new Error(
-            `Invalid request: title must not exceed ${MAX_ARTICLE_TITLE_LENGTH} characters and author must not exceed ${MAX_ARTICLE_AUTHOR_LENGTH} characters`,
-        );
-        error.status = 400;
-        return next(error);
-    }
+        const isValidData = isBodyArray
+            ? req.body.every((article) => isValidArticle(article))
+            : isValidArticle(req.body);
 
-    console.log("Article data validation passed");
+        if (!isValidData) {
+            const error = new Error(
+                `Invalid request: title must not exceed ${MAX_ARTICLE_TITLE_LENGTH} characters and author must not exceed ${MAX_ARTICLE_AUTHOR_LENGTH} characters`,
+            );
+            error.status = 400;
+            return next(error);
+        }
 
-    if (isBodyArray) {
-        req.body.forEach(normalizeArticleData);
-    } else {
-        normalizeArticleData(req.body);
-    }
+        console.log("Article data validation passed");
 
-    next();
+        if (isBodyArray) {
+            req.body.forEach(normalizeArticleData);
+        } else {
+            normalizeArticleData(req.body);
+        }
+
+        next();
+    };
 }
 
 function assertArticleBodyPatch(article) {

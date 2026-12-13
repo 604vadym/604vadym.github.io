@@ -22,7 +22,7 @@ const router = express.Router();
 router
     .route("/")
     .get(validateUsersProjection, getUsersHandler)
-    .post(demoAuth, strictAuth, validateUserData, postUserHandler)
+    .post(demoAuth, strictAuth, validateUserData(false), postUserHandler)
     .patch(
         demoAuth,
         strictAuth,
@@ -40,7 +40,7 @@ router
 router
     .route("/:userId")
     .get(getUserByIdHandler)
-    .put(demoAuth, strictAuth, validateUserData, putUserByIdHandler)
+    .put(demoAuth, strictAuth, validateUserData(true), putUserByIdHandler)
     .patch(demoAuth, strictAuth, validateUserDataPatch, patchUserByIdHandler)
     .delete(demoAuth, strictAuth, deleteUserByIdHandler);
 
@@ -51,7 +51,7 @@ router.route("/strict").post(
         next();
     },
     strictAuth,
-    validateUserData,
+    validateUserData(false),
     postUserHandler,
 );
 

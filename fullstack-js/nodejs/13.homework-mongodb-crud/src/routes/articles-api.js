@@ -23,7 +23,12 @@ const router = express.Router();
 router
     .route("/")
     .get(validateArticleProjection, getArticlesHandlerAPI)
-    .post(demoAuth, demoArticleAccess, validateArticleData, postArticleHandler)
+    .post(
+        demoAuth,
+        demoArticleAccess,
+        validateArticleData(false),
+        postArticleHandler,
+    )
     .patch(
         demoAuth,
         demoArticleAccess,
@@ -44,7 +49,7 @@ router
     .put(
         demoAuth,
         demoArticleAccess,
-        validateArticleData,
+        validateArticleData(true),
         putArticleByIdHandler,
     )
     .patch(
