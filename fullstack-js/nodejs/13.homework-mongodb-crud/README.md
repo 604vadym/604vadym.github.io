@@ -26,7 +26,7 @@ The following aspects are intentionally kept within the scope of the assignment:
 - **No automatic data seeding** – The application does not populate the `Users` and `Articles` collections with sample documents. These collections must be populated manually through MongoDB Atlas or another MongoDB client. Authentication credentials are created through the registration functionality.
 - **No read-time document validation** – Documents retrieved from MongoDB are assumed to have the expected structure. Application-level validation is performed on incoming data, but documents inserted or modified externally are not validated when read.
 - **Exact-match filters for bulk operations** – Collection-level PATCH and DELETE operations use exact-match filters on explicitly allowed fields.
-- **Limited UI functionality** – The HTML interface provides basic data retrieval and CRUD functionality but does not expose all API features, such as field projection and custom query filters. These features can be accessed through Postman or another HTTP client. GET requests can also be tested directly through the browser address bar.
+- **Limited UI functionality** – The HTML interface supports document retrieval and display only. Document creation, replacement, updates and deletion are performed through HTTP requests using Postman or another HTTP client. The HTML interface does not expose all API features, such as field projection and custom query filters.
 
 These choices keep the implementation focused on the database operations required by the assignment.
 
@@ -142,11 +142,11 @@ The implementation provides the following operations:
 | `getOneById()`       | `findOne()`       | Retrieves a document by its MongoDB ObjectId               |
 | `getOneByProperty()` | `findOne()`       | Retrieves a document by a specified property               |
 | `getAll()`           | `find()`          | Retrieves all documents, optionally applying a projection  |
-| `postOne()`          | `insertOne()`     | Inserts one document                                       |
-| `postMany()`         | `insertMany()`    | Inserts multiple documents                                 |
-| `putOne()`           | `replaceOne()`    | Replaces one document by its ObjectId                      |
-| `patchOne()`         | `updateOne()`     | Updates selected fields of one document using `$set`       |
-| `patchMany()`        | `updateMany()`    | Updates selected fields of multiple documents using `$set` |
+| `insertOne()`        | `insertOne()`     | Inserts one document                                       |
+| `insertMany()`       | `insertMany()`    | Inserts multiple documents                                 |
+| `replaceOne()`       | `replaceOne()`    | Replaces one document by its ObjectId                      |
+| `updateOne()`        | `updateOne()`     | Updates selected fields of one document using `$set`       |
+| `updateMany()`       | `updateMany()`    | Updates selected fields of multiple documents using `$set` |
 | `deleteOne()`        | `deleteOne()`     | Deletes one document by its ObjectId                       |
 | `deleteMany()`       | `deleteMany()`    | Deletes multiple documents matching a filter               |
 
@@ -173,17 +173,17 @@ The `getOneById()` method validates the supplied identifier using `ObjectId.isVa
 
 **Document creation**
 
-The `postOne()` method inserts a single document using `insertOne()`.
+The `insertOne()` method inserts a single document using `insertOne()`.
 
-The `postMany()` method inserts an array of documents using `insertMany()` and returns the inserted documents with their generated identifiers.
+The `insertMany()` method inserts an array of documents using `insertMany()` and returns the inserted documents with their generated identifiers.
 
 **Document replacement and updates**
 
-The `putOne()` method replaces the entire document matching the supplied ObjectId using `replaceOne()`.
+The `replaceOne()` method replaces the entire document matching the supplied ObjectId using `replaceOne()`.
 
-The `patchOne()` method updates selected fields of a single document using `updateOne()` and the `$set` operator.
+The `updateOne()` method updates selected fields of a single document using `updateOne()` and the `$set` operator.
 
-The `patchMany()` method applies the same field updates to all documents matching the supplied filter using `updateMany()` and `$set`. It returns the `matchedCount` and `modifiedCount` values.
+The `updateMany()` method applies the same field updates to all documents matching the supplied filter using `updateMany()` and `$set`. It returns the `matchedCount` and `modifiedCount` values.
 
 **Document deletion**
 
@@ -249,7 +249,7 @@ The API always returns JSON responses.
 | DELETE | `/api/articles/:articleId`  | Deletes one article by ID                   |
 | DELETE | `/api/articles?author=John` | Deletes matching articles                   |
 
-The corresponding non-API routes under `/users` and `/articles` support the same CRUD operations. Their mutation handlers return JSON responses.
+The HTML interface under `/users` and `/articles` supports document retrieval and display. Mutation operations are available through HTTP requests to the corresponding routes and return JSON responses.
 
 ## Field Projection
 

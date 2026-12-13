@@ -57,7 +57,7 @@ export default class Storage {
         return documents.map((document) => this.#normalizeDocument(document));
     }
 
-    async postOne(item) {
+    async insertOne(item) {
         if (!item || typeof item !== "object" || Array.isArray(item)) {
             throw new TypeError("Item must be an object");
         }
@@ -70,7 +70,7 @@ export default class Storage {
         return this.#normalizeDocument(cleanData);
     }
 
-    async postMany(items) {
+    async insertMany(items) {
         if (!Array.isArray(items)) {
             throw new TypeError("Items must be an array");
         }
@@ -87,7 +87,7 @@ export default class Storage {
         return cleanData.map((item) => this.#normalizeDocument(item));
     }
 
-    async putOne(id, item) {
+    async replaceOne(id, item) {
         if (!ObjectId.isValid(id)) {
             return null;
         }
@@ -109,7 +109,7 @@ export default class Storage {
         return result.matchedCount > 0 ? { id, ...cleanData } : null;
     }
 
-    async patchOne(id, item) {
+    async updateOne(id, item) {
         if (!ObjectId.isValid(id)) {
             return null;
         }
@@ -131,7 +131,7 @@ export default class Storage {
         return result.matchedCount > 0 ? { id, ...cleanData } : null;
     }
 
-    async patchMany(filter, item) {
+    async updateMany(filter, item) {
         if (!filter || typeof filter !== "object" || Array.isArray(filter)) {
             throw new TypeError("Filter must be an object");
         }

@@ -35,13 +35,13 @@ async function getUserByIdHandler(req, res, next) {
 async function postUserHandler(req, res) {
     res.status(201).json(
         Array.isArray(req.body)
-            ? await users.postMany(req.body)
-            : await users.postOne(req.body),
+            ? await users.insertMany(req.body)
+            : await users.insertOne(req.body),
     );
 }
 
 async function putUserByIdHandler(req, res, next) {
-    const user = await users.putOne(req.params.userId, req.body);
+    const user = await users.replaceOne(req.params.userId, req.body);
 
     if (!user) {
         const error = new Error("User not found");
@@ -53,7 +53,7 @@ async function putUserByIdHandler(req, res, next) {
 }
 
 async function patchUserByIdHandler(req, res, next) {
-    const user = await users.patchOne(req.params.userId, req.body);
+    const user = await users.updateOne(req.params.userId, req.body);
 
     if (!user) {
         const error = new Error("User not found");
@@ -65,7 +65,7 @@ async function patchUserByIdHandler(req, res, next) {
 }
 
 async function patchUsersByPropertyHandler(req, res, next) {
-    const result = await users.patchMany(req.filter, req.body);
+    const result = await users.updateMany(req.filter, req.body);
 
     res.status(200).json(result);
 }

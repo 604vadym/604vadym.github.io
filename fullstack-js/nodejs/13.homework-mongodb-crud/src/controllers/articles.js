@@ -35,13 +35,13 @@ async function getArticleByIdHandler(req, res, next) {
 async function postArticleHandler(req, res) {
     res.status(201).json(
         Array.isArray(req.body)
-            ? await articles.postMany(req.body)
-            : await articles.postOne(req.body),
+            ? await articles.insertMany(req.body)
+            : await articles.insertOne(req.body),
     );
 }
 
 async function putArticleByIdHandler(req, res, next) {
-    const article = await articles.putOne(req.params.articleId, req.body);
+    const article = await articles.replaceOne(req.params.articleId, req.body);
 
     if (!article) {
         const error = new Error("Article not found");
@@ -53,7 +53,7 @@ async function putArticleByIdHandler(req, res, next) {
 }
 
 async function patchArticleByIdHandler(req, res, next) {
-    const article = await articles.patchOne(req.params.articleId, req.body);
+    const article = await articles.updateOne(req.params.articleId, req.body);
 
     if (!article) {
         const error = new Error("Article not found");
@@ -65,7 +65,7 @@ async function patchArticleByIdHandler(req, res, next) {
 }
 
 async function patchArticlesByPropertyHandler(req, res, next) {
-    const result = await articles.patchMany(req.filter, req.body);
+    const result = await articles.updateMany(req.filter, req.body);
 
     res.status(200).json(result);
 }
