@@ -60,6 +60,12 @@ async function getArticlesStreamHandler(req, res, next) {
     }
 }
 
+async function getArticlesAuthorsUniqueCountHandler(req, res) {
+    const result = await articles.getPropertyUniqueCount("author");
+
+    res.status(200).json(result);
+}
+
 async function postArticleHandler(req, res) {
     res.status(201).json(
         Array.isArray(req.body)
@@ -128,6 +134,7 @@ export {
     getArticleByIdHandler,
     getArticleByIdHandlerAPI,
     getArticlesStreamHandler,
+    getArticlesAuthorsUniqueCountHandler,
     postArticleHandler,
     putArticleByIdHandler,
     patchArticleByIdHandler,

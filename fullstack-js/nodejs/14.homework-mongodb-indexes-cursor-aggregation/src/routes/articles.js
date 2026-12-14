@@ -3,6 +3,7 @@ import {
     getArticlesHandler,
     getArticleByIdHandler,
     getArticlesStreamHandler,
+    getArticlesAuthorsUniqueCountHandler,
     postArticleHandler,
     putArticleByIdHandler,
     patchArticleByIdHandler,
@@ -47,6 +48,10 @@ router
 router
     .route("/stream")
     .get(validateArticleProjection, getArticlesStreamHandler);
+
+router
+    .route("/stats/authors-unique-count")
+    .get(getArticlesAuthorsUniqueCountHandler);
 
 router.route("/strict").post(
     demoAuth,

@@ -42,7 +42,7 @@ async function postRegisterHandler(req, res, next) {
 
     const { salt, hash } = await hashPassword(password);
 
-    await credentials.postOne({
+    await credentials.insertOne({
         email: normalizedEmail,
         salt,
         passwordHash: hash,

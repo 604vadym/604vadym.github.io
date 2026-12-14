@@ -111,6 +111,17 @@ export default class Storage {
         return result ? this.#removeId(result) : result;
     }
 
+    async getPropertyUniqueCount(property) {
+        if (typeof property !== "string" || !property.trim()) {
+            throw new TypeError("Property must be a non-empty string");
+        }
+
+        const collection = await this.#getCollection();
+        const result = await collection.distinct(property);
+
+        return { [property + "UniqueCount"]: result.length };
+    }
+
     async insertOne(item) {
         if (!item || typeof item !== "object" || Array.isArray(item)) {
             throw new TypeError("Item must be an object");
