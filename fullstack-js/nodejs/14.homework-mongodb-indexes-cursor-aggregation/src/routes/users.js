@@ -4,6 +4,7 @@ import {
     getUserByIdHandler,
     getUsersStreamHandler,
     getUsersAvgAgeHandler,
+    getUsersCountByAgeHandler,
     postUserHandler,
     putUserByIdHandler,
     patchUserByIdHandler,
@@ -42,6 +43,7 @@ router
 router.route("/stream").get(validateUserProjection, getUsersStreamHandler);
 
 router.route("/stats/age-average").get(getUsersAvgAgeHandler);
+router.route("/stats/users-count-by-age").get(getUsersCountByAgeHandler);
 
 router.route("/strict").post(
     demoAuth,

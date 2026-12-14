@@ -68,6 +68,12 @@ async function getUsersAvgAgeHandler(req, res) {
     });
 }
 
+async function getUsersCountByAgeHandler(req, res) {
+    const result = await users.getItemsCountByProperty("age");
+
+    res.status(200).json(result);
+}
+
 async function postUserHandler(req, res) {
     res.status(201).json(
         Array.isArray(req.body)
@@ -137,6 +143,7 @@ export {
     getUserByIdHandlerAPI,
     getUsersStreamHandler,
     getUsersAvgAgeHandler,
+    getUsersCountByAgeHandler,
     postUserHandler,
     putUserByIdHandler,
     patchUserByIdHandler,

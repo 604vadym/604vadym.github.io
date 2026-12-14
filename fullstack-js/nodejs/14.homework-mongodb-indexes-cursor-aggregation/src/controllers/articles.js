@@ -67,7 +67,7 @@ async function getArticlesAuthorsUniqueCountHandler(req, res) {
 }
 
 async function getArticlesCountByAuthorHandler(req, res) {
-    const result = await articles.getItemsCountByProperty("author", -1);
+    const result = await articles.getItemsCountByProperty("author");
 
     res.status(200).json(result);
 }

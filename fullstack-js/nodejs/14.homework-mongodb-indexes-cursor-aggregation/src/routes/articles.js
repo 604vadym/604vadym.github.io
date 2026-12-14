@@ -53,7 +53,6 @@ router
 router
     .route("/stats/authors-unique-count")
     .get(getArticlesAuthorsUniqueCountHandler);
-
 router
     .route("/stats/articles-count-by-author")
     .get(getArticlesCountByAuthorHandler);

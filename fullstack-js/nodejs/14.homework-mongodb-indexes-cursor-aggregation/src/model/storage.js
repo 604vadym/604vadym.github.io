@@ -122,7 +122,7 @@ export default class Storage {
         return { [property + "UniqueCount"]: result.length };
     }
 
-    async getItemsCountByProperty(property, sortDirection = 0) {
+    async getItemsCountByProperty(property, sortDirection = -1) {
         if (typeof property !== "string" || !property.trim()) {
             throw new TypeError("Property must be a non-empty string");
         }
@@ -144,12 +144,13 @@ export default class Storage {
                 },
             },
         ];
-        const result = await collection
-            .aggregate(pipeline)
-            .sort({ count: sortDirection })
-            .toArray();
 
-        return result
+        return (
+            await collection
+                .aggregate(pipeline)
+                .sort({ count: sortDirection })
+                .toArray()
+        )
             .filter((item) => item._id !== null)
             .map((item) => {
                 return { [item._id]: item.count };
