@@ -196,6 +196,6 @@ export default class Storage {
         if (!document) return null;
 
         const { _id, ...data } = document;
-        return _id ? { ...data, id: _id } : data;
+        return _id ? { id: _id, ...data } : data;
     }
 }
