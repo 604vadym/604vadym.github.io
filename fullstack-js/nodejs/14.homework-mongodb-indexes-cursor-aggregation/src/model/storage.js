@@ -13,13 +13,13 @@ export default class Storage {
         this.#dbCollection = dbCollection.trim();
     }
 
-    async makeUnique(query) {
-        if (typeof query !== "string") {
-            throw new TypeError("Query must be a string");
+    async makeUnique(property) {
+        if (typeof property !== "string" || !property.trim()) {
+            throw new TypeError("Property must be a non-empty string");
         }
 
         const collection = await this.#getCollection();
-        await collection.createIndex({ [query]: 1 }, { unique: true });
+        await collection.createIndex({ [property]: 1 }, { unique: true });
     }
 
     async getOneById(id) {
@@ -145,12 +145,13 @@ export default class Storage {
             },
         ];
 
-        return (
-            await collection
-                .aggregate(pipeline)
-                .sort({ count: sortDirection })
-                .toArray()
-        )
+        const result = await collection.aggregate(pipeline);
+
+        const items = sortDirection
+            ? await result.sort({ count: sortDirection }).toArray()
+            : await result.toArray();
+
+        return items
             .filter((item) => item._id !== null)
             .map((item) => {
                 return { [item._id]: item.count };

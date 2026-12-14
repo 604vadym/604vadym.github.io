@@ -64,7 +64,8 @@ async function getUsersAvgAgeHandler(req, res) {
     const result = await users.getAllAggregateAverage("age");
 
     res.status(200).json({
-        ageAverage: result ? Number(result.ageAverage?.toFixed(1)) : result,
+        ageAverage:
+            result !== null ? Number(result.ageAverage?.toFixed(1)) : null,
     });
 }
 
