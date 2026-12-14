@@ -3,6 +3,7 @@ import {
     getUsersHandlerAPI,
     getUserByIdHandlerAPI,
     getUsersStreamHandler,
+    getUsersAvgAgeHandler,
     postUserHandler,
     putUserByIdHandler,
     patchUserByIdHandler,
@@ -39,6 +40,8 @@ router
     );
 
 router.route("/stream").get(validateUserProjection, getUsersStreamHandler);
+
+router.route("/stats/age-average").get(getUsersAvgAgeHandler);
 
 router
     .route("/:userId")

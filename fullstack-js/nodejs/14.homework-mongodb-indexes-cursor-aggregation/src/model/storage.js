@@ -92,6 +92,25 @@ export default class Storage {
         }
     }
 
+    async getAllAggregateAverage(property) {
+        if (typeof property !== "string" || !property.trim()) {
+            throw new TypeError("Property must be a non-empty string");
+        }
+
+        const collection = await this.#getCollection();
+        const pipeline = [
+            {
+                $group: {
+                    _id: null,
+                    [property + "Average"]: { $avg: "$" + property },
+                },
+            },
+        ];
+        const result = await collection.aggregate(pipeline).next();
+
+        return result ? this.#removeId(result) : result;
+    }
+
     async insertOne(item) {
         if (!item || typeof item !== "object" || Array.isArray(item)) {
             throw new TypeError("Item must be an object");

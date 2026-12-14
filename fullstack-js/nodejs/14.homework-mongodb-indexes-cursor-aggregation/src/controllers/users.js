@@ -60,6 +60,14 @@ async function getUsersStreamHandler(req, res, next) {
     }
 }
 
+async function getUsersAvgAgeHandler(req, res) {
+    const result = await users.getAllAggregateAverage("age");
+
+    res.status(200).json({
+        ageAverage: result ? Number(result.ageAverage?.toFixed(1)) : result,
+    });
+}
+
 async function postUserHandler(req, res) {
     res.status(201).json(
         Array.isArray(req.body)
@@ -128,6 +136,7 @@ export {
     getUserByIdHandler,
     getUserByIdHandlerAPI,
     getUsersStreamHandler,
+    getUsersAvgAgeHandler,
     postUserHandler,
     putUserByIdHandler,
     patchUserByIdHandler,
