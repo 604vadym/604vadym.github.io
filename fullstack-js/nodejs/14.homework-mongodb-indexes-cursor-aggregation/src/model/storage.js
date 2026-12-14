@@ -122,6 +122,40 @@ export default class Storage {
         return { [property + "UniqueCount"]: result.length };
     }
 
+    async getItemsCountByProperty(property, sortDirection = 0) {
+        if (typeof property !== "string" || !property.trim()) {
+            throw new TypeError("Property must be a non-empty string");
+        }
+
+        if (
+            sortDirection !== -1 &&
+            sortDirection !== 1 &&
+            sortDirection !== 0
+        ) {
+            throw new RangeError("Sort direction must be -1, 1, or 0");
+        }
+
+        const collection = await this.#getCollection();
+        const pipeline = [
+            {
+                $group: {
+                    _id: "$" + property,
+                    count: { $count: {} },
+                },
+            },
+        ];
+        const result = await collection
+            .aggregate(pipeline)
+            .sort({ count: sortDirection })
+            .toArray();
+
+        return result
+            .filter((item) => item._id !== null)
+            .map((item) => {
+                return { [item._id]: item.count };
+            });
+    }
+
     async insertOne(item) {
         if (!item || typeof item !== "object" || Array.isArray(item)) {
             throw new TypeError("Item must be an object");

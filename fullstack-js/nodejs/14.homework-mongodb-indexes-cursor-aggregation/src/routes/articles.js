@@ -4,6 +4,7 @@ import {
     getArticleByIdHandler,
     getArticlesStreamHandler,
     getArticlesAuthorsUniqueCountHandler,
+    getArticlesCountByAuthorHandler,
     postArticleHandler,
     putArticleByIdHandler,
     patchArticleByIdHandler,
@@ -52,6 +53,10 @@ router
 router
     .route("/stats/authors-unique-count")
     .get(getArticlesAuthorsUniqueCountHandler);
+
+router
+    .route("/stats/articles-count-by-author")
+    .get(getArticlesCountByAuthorHandler);
 
 router.route("/strict").post(
     demoAuth,
