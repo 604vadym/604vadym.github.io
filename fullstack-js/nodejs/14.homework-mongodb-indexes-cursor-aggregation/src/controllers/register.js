@@ -7,6 +7,7 @@ import {
     isValidPassword,
 } from "../security/credentials-validation.js";
 import credentials from "../model/credentials.js";
+import { DuplicateKeyError } from "../model/storage.js";
 
 async function postRegisterHandler(req, res, next) {
     const currentTheme = getTheme(req);
@@ -29,24 +30,22 @@ async function postRegisterHandler(req, res, next) {
         return next(error);
     }
 
-    const existingUser = await credentials.getOneByProperty(
-        "email",
-        normalizedEmail,
-    );
-
-    if (existingUser) {
-        const error = new Error("User with this email already exists");
-        error.status = 409;
-        return next(error);
-    }
-
     const { salt, hash } = await hashPassword(password);
 
-    await credentials.postOne({
-        email: normalizedEmail,
-        salt,
-        passwordHash: hash,
-    });
+    try {
+        await credentials.insertOne({
+            email: normalizedEmail,
+            salt,
+            passwordHash: hash,
+        });
+    } catch (err) {
+        if (err instanceof DuplicateKeyError) {
+            const error = new Error("User with this email already exists");
+            error.status = 409;
+            return next(error);
+        }
+        return next(err);
+    }
 
     res.status(201).send(`
     <!DOCTYPE html>

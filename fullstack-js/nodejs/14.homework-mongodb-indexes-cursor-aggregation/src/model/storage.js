@@ -1,6 +1,8 @@
 import { ObjectId } from "mongodb";
 import { connectDB } from "../db.js";
 
+const DUPLICATE_KEY_ERROR = 11000;
+
 export default class Storage {
     #dbCollection;
 
@@ -9,6 +11,15 @@ export default class Storage {
             throw new Error("Collection name must be a non-empty string");
         }
         this.#dbCollection = dbCollection.trim();
+    }
+
+    async makeUnique(query) {
+        if (typeof query !== "string") {
+            throw new TypeError("Query must be a string");
+        }
+
+        const collection = await this.#getCollection();
+        await collection.createIndex({ [query]: 1 }, { unique: true });
     }
 
     async getOneById(id) {
@@ -89,7 +100,14 @@ export default class Storage {
         const cleanData = this.#removeId(item);
 
         const collection = await this.#getCollection();
-        await collection.insertOne(cleanData);
+        try {
+            await collection.insertOne(cleanData);
+        } catch (err) {
+            if (err.errorResponse?.code === DUPLICATE_KEY_ERROR) {
+                throw new DuplicateKeyError();
+            }
+            throw err;
+        }
 
         return this.#normalizeDocument(cleanData);
     }
@@ -221,5 +239,12 @@ export default class Storage {
             ...this.#removeId(projection),
             _id: Boolean(projection.id),
         };
+    }
+}
+
+export class DuplicateKeyError extends Error {
+    constructor(message = "Duplicate key") {
+        super(message);
+        this.name = "DuplicateKeyError";
     }
 }

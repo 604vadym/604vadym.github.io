@@ -1,3 +1,6 @@
 import Storage from "./storage.js";
 
-export default new Storage("Credentials");
+const credentials = new Storage("Credentials");
+await credentials.makeUnique("email");
+
+export default credentials;
