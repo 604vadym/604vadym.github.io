@@ -108,7 +108,7 @@ export default class Storage {
         ];
         const result = await collection.aggregate(pipeline).next();
 
-        return result ? this.#removeId(result) : result;
+        return result !== null ? this.#removeId(result) : null;
     }
 
     async getPropertyUniqueCount(property) {
@@ -116,10 +116,25 @@ export default class Storage {
             throw new TypeError("Property must be a non-empty string");
         }
 
+        const propertyUniqueCount = property + "UniqueCount";
         const collection = await this.#getCollection();
-        const result = await collection.distinct(property);
+        const pipeline = [
+            { $match: { [property]: { $exists: true, $ne: null } } },
+            {
+                $group: {
+                    _id: "$" + property,
+                },
+            },
+            {
+                $count: propertyUniqueCount,
+            },
+        ];
+        const result = await collection.aggregate(pipeline).next();
 
-        return { [property + "UniqueCount"]: result.length };
+        return {
+            [propertyUniqueCount]:
+                result !== null ? result[propertyUniqueCount] : 0,
+        };
     }
 
     async getItemsCountByProperty(property, sortDirection = -1) {
@@ -137,6 +152,7 @@ export default class Storage {
 
         const collection = await this.#getCollection();
         const pipeline = [
+            { $match: { [property]: { $exists: true, $ne: null } } },
             {
                 $group: {
                     _id: "$" + property,
@@ -144,18 +160,15 @@ export default class Storage {
                 },
             },
         ];
-
         const result = await collection.aggregate(pipeline);
 
         const items = sortDirection
             ? await result.sort({ count: sortDirection }).toArray()
             : await result.toArray();
 
-        return items
-            .filter((item) => item._id !== null)
-            .map((item) => {
-                return { [item._id]: item.count };
-            });
+        return items.map((item) => {
+            return { [item._id]: item.count };
+        });
     }
 
     async insertOne(item) {

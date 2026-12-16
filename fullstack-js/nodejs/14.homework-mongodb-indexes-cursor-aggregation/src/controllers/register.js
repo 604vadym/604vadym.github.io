@@ -12,7 +12,7 @@ import { DuplicateKeyError } from "../model/storage.js";
 async function postRegisterHandler(req, res, next) {
     const currentTheme = getTheme(req);
     const isAuth = isAuthenticated(req);
-    const { email, password } = req.body;
+    const { email, password } = req.body ?? {};
     const normalizedEmail =
         typeof email === "string" ? email.trim().toLowerCase() : email;
 

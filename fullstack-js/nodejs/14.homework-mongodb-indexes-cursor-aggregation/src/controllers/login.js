@@ -8,7 +8,7 @@ import { getTheme, isAuthenticated } from "../utils/helpers.js";
 
 function postLoginHandler(req, res, next) {
     const currentTheme = getTheme(req);
-    const { email, password } = req.body;
+    const { email, password } = req.body ?? {};
     const normalizedEmail =
         typeof email === "string" ? email.trim().toLowerCase() : email;
 
