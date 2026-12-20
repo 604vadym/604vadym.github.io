@@ -106,6 +106,7 @@ export default class Storage {
                 },
             },
         ];
+
         const result = await collection.aggregate(pipeline).next();
 
         return result !== null ? this.#removeId(result) : null;
@@ -129,6 +130,7 @@ export default class Storage {
                 $count: propertyUniqueCount,
             },
         ];
+
         const result = await collection.aggregate(pipeline).next();
 
         return {
@@ -160,14 +162,14 @@ export default class Storage {
                 },
             },
         ];
-        const result = await collection.aggregate(pipeline);
+        if (sortDirection) {
+            pipeline.push({ $sort: { count: sortDirection } });
+        }
 
-        const items = sortDirection
-            ? await result.sort({ count: sortDirection }).toArray()
-            : await result.toArray();
+        const result = await collection.aggregate(pipeline).toArray();
 
-        return items.map((item) => {
-            return { [item._id]: item.count };
+        return result.map((document) => {
+            return { [document._id]: document.count };
         });
     }
 
@@ -182,7 +184,7 @@ export default class Storage {
         try {
             await collection.insertOne(cleanData);
         } catch (err) {
-            if (err.errorResponse?.code === DUPLICATE_KEY_ERROR) {
+            if (err.code === DUPLICATE_KEY_ERROR) {
                 throw new DuplicateKeyError();
             }
             throw err;
@@ -205,7 +207,7 @@ export default class Storage {
         const collection = await this.#getCollection();
         await collection.insertMany(cleanData);
 
-        return cleanData.map((item) => this.#normalizeDocument(item));
+        return cleanData.map((document) => this.#normalizeDocument(document));
     }
 
     async replaceOne(id, item) {
@@ -312,7 +314,7 @@ export default class Storage {
     }
 
     #normalizeProjection(projection) {
-        if (!projection) return {};
+        if (!projection || Object.keys(projection).length === 0) return {};
 
         return {
             ...this.#removeId(projection),
