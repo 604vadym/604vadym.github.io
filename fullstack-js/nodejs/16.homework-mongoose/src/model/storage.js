@@ -336,6 +336,9 @@ export default class Storage {
         if (error.code === DUPLICATE_KEY_ERROR) {
             throw new DuplicateKeyError();
         }
+        if (error instanceof mongoose.Error.ValidationError) {
+            throw new ValidationError();
+        }
         if (error instanceof mongoose.Error.CastError && error.path === "_id") {
             throw new InvalidIdError();
         }
@@ -347,6 +350,13 @@ export class DuplicateKeyError extends Error {
     constructor(message = "Duplicate key") {
         super(message);
         this.name = "DuplicateKeyError";
+    }
+}
+
+export class ValidationError extends Error {
+    constructor(message = "Validation failed") {
+        super(message);
+        this.name = "ValidationError";
     }
 }
 

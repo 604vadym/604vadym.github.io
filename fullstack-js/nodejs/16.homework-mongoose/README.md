@@ -91,11 +91,11 @@ Defined in `src/model/articles.js`.
 
 Defined in `src/model/credentials.js`.
 
-| Field          | Type   | Validation                                                                             |
-| -------------- | ------ | -------------------------------------------------------------------------------------- |
-| `email`        | String | Required, trimmed, maximum 254 characters, basic email format validation, unique index |
-| `salt`         | String | Required, exactly 32 characters                                                        |
-| `passwordHash` | String | Required, exactly 128 characters                                                       |
+| Field          | Type   | Validation                                                                                                     |
+| -------------- | ------ | -------------------------------------------------------------------------------------------------------------- |
+| `email`        | String | Required, trimmed, converted to lowercase, maximum 254 characters, basic email format validation, unique index |
+| `salt`         | String | Required, exactly 32 characters                                                                                |
+| `passwordHash` | String | Required, exactly 128 characters                                                                               |
 
 Passwords are hashed using Node.js `scrypt` with a randomly generated salt before being stored.
 
@@ -120,7 +120,7 @@ The `unique: true` option declares a MongoDB unique index. It is not a Mongoose 
 
 Mongoose automatically creates indexes declared in schemas when model initialization runs. Existing indexes are retained in MongoDB and do not need to be recreated on every application restart.
 
-The unique index provides database-level protection against duplicate email addresses. Registration also trims and converts email addresses to lowercase before insertion.
+The unique index provides database-level protection against duplicate email addresses. The `Credentials` schema uses the `trim` and `lowercase` options to normalize email addresses before storage. Registration also trims and converts email addresses to lowercase before insertion.
 
 If an email already exists, MongoDB rejects the insert with a duplicate key error, which the application handles by returning `409 Conflict`.
 
@@ -186,15 +186,16 @@ Field projections use the public `id` name. The Storage layer translates it to M
 The Storage layer handles Mongoose-specific errors and converts them into application-level errors:
 
 - Mongoose `CastError` errors related to the `_id` field are converted into `InvalidIdError`.
+- Mongoose `ValidationError` errors are converted into the application-level `ValidationError`.
 - MongoDB duplicate key errors are converted into `DuplicateKeyError`.
 
-The global error-handling middleware maps `InvalidIdError` to `400 Bad Request` without exposing Mongoose-specific error details.
+The global error-handling middleware centrally maps both `InvalidIdError` and `ValidationError` to `400 Bad Request` without exposing Mongoose-specific error details.
 
 A valid ObjectId that does not match an existing document is handled separately by the controllers and results in `404 Not Found`.
 
 The registration controller handles `DuplicateKeyError` and returns `409 Conflict` when an email address already exists.
 
-This keeps Mongoose-specific error handling inside the Storage layer while allowing controllers and middleware to work with application-level errors.
+This keeps Mongoose-specific error handling inside the Storage layer while allowing controllers and middleware to work with application-level errors. Both API and HTML error handlers use the same centralized status code and error message mapping.
 
 ## Cursor-based Document Streaming
 

@@ -1,12 +1,14 @@
 import { getTheme, isAuthenticated, escapeHTML } from "../utils/helpers.js";
-import { InvalidIdError } from "../model/storage.js";
+import { InvalidIdError, ValidationError } from "../model/storage.js";
 
 function getStatusCode(error) {
-    return error instanceof InvalidIdError ? 400 : error.status || 500;
+    return error instanceof InvalidIdError || error instanceof ValidationError
+        ? 400
+        : error.status || 500;
 }
 
 function getErrorMessage(error, statusCode) {
-    return error instanceof InvalidIdError
+    return error instanceof InvalidIdError || error instanceof ValidationError
         ? "Bad Request"
         : statusCode >= 500
           ? "Internal Server Error"

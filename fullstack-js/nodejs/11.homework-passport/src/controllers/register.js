@@ -25,7 +25,7 @@ function postRegisterHandler(req, res, next) {
         return next(error);
     }
 
-    credentials.add({ email: normalizedEmail, password });
+    const existingUser = credentials.getByEmail(normalizedEmail);
 
     if (existingUser) {
         const error = new Error("User with this email already exists");
@@ -35,7 +35,7 @@ function postRegisterHandler(req, res, next) {
 
     // Password hashing is intentionally omitted
     // for simplicity in this educational project.
-    credentials.add({ normalizedEmail, password });
+    credentials.add({ email: normalizedEmail, password });
 
     res.status(201).send(`
     <!DOCTYPE html>

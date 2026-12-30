@@ -1,7 +1,7 @@
 import jwt from "jsonwebtoken";
 
 function authJWT(req, res, next) {
-    const token = req.cookies.token;
+    const token = req.cookies?.token;
 
     if (!token) {
         const error = new Error("Unauthorized: token required");
